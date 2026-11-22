@@ -80,10 +80,16 @@
  *   home:            the page has a full-width hero (header floats over it)
  *   over-hero:       elements inside the header while it sits over the hero
  *   over-hero-self:  the header element itself while it sits over the hero
+ *
+ * The hero must be in the *visible* <main>: after a client-side navigation Next
+ * keeps the previous page mounted (React Activity) and hides it with an inline
+ * `display: none !important`, so the home-page hero is still in the DOM while
+ * another page is on screen. Without :not([style*="display"]) the header would
+ * stay white-on-transparent on every page reached from the home page.
  */
-@custom-variant home (body:has([data-hero-overlay]) &);
-@custom-variant over-hero (body:has([data-hero-overlay]) [data-site-header]:not([data-scrolled]) &);
-@custom-variant over-hero-self (body:has([data-hero-overlay]) &:not([data-scrolled]));
+@custom-variant home (body:has(main:not([style*="display"]) [data-hero-overlay]) &);
+@custom-variant over-hero (body:has(main:not([style*="display"]) [data-hero-overlay]) [data-site-header]:not([data-scrolled]) &);
+@custom-variant over-hero-self (body:has(main:not([style*="display"]) [data-hero-overlay]) &:not([data-scrolled]));
 
 @theme inline {
   --color-ink: var(--ink);

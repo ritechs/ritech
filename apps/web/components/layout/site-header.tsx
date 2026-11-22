@@ -61,8 +61,8 @@ export function SiteHeader() {
       )}
     >
       <div className="container-site flex h-16 items-center gap-4 md:h-[4.5rem] xl:gap-6">
-        <Logo priority className="h-11 over-hero:hidden md:h-12" />
-        <Logo priority tone="white" className="hidden h-11 over-hero:inline-flex md:h-12" />
+        <Logo priority className="h-12 over-hero:hidden md:h-14" />
+        <Logo priority tone="white" className="hidden h-12 over-hero:inline-flex md:h-14" />
 
         <DesktopNav />
 
@@ -200,7 +200,7 @@ function MobileMenu() {
         <div className="flex h-16 items-center border-b border-rule px-5 pr-16">
           <SheetTitle className="sr-only">{siteConfig.shortName} menu</SheetTitle>
           <SheetDescription className="sr-only">Site navigation</SheetDescription>
-          <Logo className="h-11" />
+          <Logo className="h-12" />
         </div>
 
         <nav aria-label="Mobile" className="flex-1 overflow-y-auto px-3 py-3">
