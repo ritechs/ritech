@@ -34,8 +34,11 @@ import {
 } from "./content.schemas.js";
 import { EventsService } from "./events.service.js";
 import { LibraryService } from "./library.service.js";
+import { SearchService } from "./search.service.js";
 
 const id = zod(z.uuid());
+/** Site search: `q` is what the visitor typed, `limit` is the hits per kind. */
+const searchQuery = z.object({ q: z.string().trim().max(120).default(""), limit: z.coerce.number().int().min(1).max(20).default(5) });
 const slug = zod(slugParam);
 type Reg = z.infer<typeof eventRegistrationSchema>;
 
@@ -48,7 +51,15 @@ export class PublicContentController {
     private readonly conferences: ConferencesService,
     private readonly events: EventsService,
     private readonly lib: LibraryService,
+    private readonly siteSearch: SearchService,
   ) {}
+
+  /** One search across publications, conferences, events, news, mentors, courses and pages. */
+  @Get("search")
+  @Header("Cache-Control", PUBLIC_CACHE)
+  search(@Query(zod(searchQuery)) q: z.infer<typeof searchQuery>) {
+    return this.siteSearch.search(q.q, q.limit);
+  }
 
   @Get("conferences")
   @Header("Cache-Control", PUBLIC_CACHE)

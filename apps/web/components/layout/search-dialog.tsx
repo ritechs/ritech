@@ -5,14 +5,30 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { AlertCircle, Search } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { AreaBadge, AuthorLine, DemoBadge, PublicationDate } from "@/components/publications/parts";
-import { searchPublications } from "@/lib/api/publication-search";
-import { routes } from "@/lib/site";
-import type { PublicationSearchResult } from "@/lib/types";
+import { hrefOf, searchSite, type SearchGroup } from "@/lib/api/site-search";
+import { navItemLinks, primaryNav } from "@/lib/site";
+import { displayName } from "@/lib/text";
 
-type Status = { kind: "idle" } | { kind: "loading" } | { kind: "error" } | { kind: "done"; query: string; result: PublicationSearchResult };
+type Result = { total: number; groups: SearchGroup[] };
+type Status = { kind: "idle" } | { kind: "loading" } | { kind: "error" } | { kind: "done"; query: string; result: Result };
 
-const SUGGESTIONS = ["machine learning", "cybersecurity", "forecasting", "microgrids", "open source"];
+const SUGGESTIONS = ["mentorship", "conference", "training", "membership", "publication"];
+
+/** Menu entries whose label or address contains the query: the quickest way to a section. */
+function matchingPages(query: string) {
+  const q = query.trim().toLowerCase();
+  if (q.length < 2) return [];
+  const seen = new Set<string>();
+  return primaryNav
+    .flatMap((item) => navItemLinks(item).map((l) => ({ ...l, section: item.label })))
+    .filter((l) => {
+      if (seen.has(l.href) || l.href.startsWith("http")) return false;
+      const hit = l.label.toLowerCase().includes(q) || l.href.toLowerCase().includes(q);
+      if (hit) seen.add(l.href);
+      return hit;
+    })
+    .slice(0, 5);
+}
 
 /** Site search: searches publications as you type (debounced), with loading, empty and error states. */
 export function SearchDialog({ trigger }: { trigger: React.ReactNode }) {
@@ -45,7 +61,7 @@ export function SearchDialog({ trigger }: { trigger: React.ReactNode }) {
     abortRef.current = controller;
     setStatus({ kind: "loading" });
     try {
-      const result = await searchPublications({ query: q }, controller.signal);
+      const result = await searchSite(q.trim(), controller.signal);
       setStatus({ kind: "done", query: q.trim(), result });
     } catch (err) {
       if ((err as Error).name !== "AbortError") setStatus({ kind: "error" });
@@ -56,6 +72,9 @@ export function SearchDialog({ trigger }: { trigger: React.ReactNode }) {
     const t = setTimeout(() => void run(query), 250);
     return () => clearTimeout(t);
   }, [query]);
+
+  // Sections of the site matching what was typed; these need no request.
+  const pages = status.kind === "done" ? matchingPages(status.query) : [];
 
   return (
     <Dialog
@@ -72,7 +91,7 @@ export function SearchDialog({ trigger }: { trigger: React.ReactNode }) {
       <DialogTrigger asChild>{trigger}</DialogTrigger>
       <DialogContent closeLabel="Close search" className="sm:top-[10vh]">
         <DialogTitle className="sr-only">Search RiTECHS</DialogTitle>
-        <DialogDescription className="sr-only">Search publications by title, author or keyword.</DialogDescription>
+        <DialogDescription className="sr-only">Search conferences, events, news, mentors, training and publications.</DialogDescription>
         <form
           role="search"
           onSubmit={(e) => {
@@ -83,7 +102,7 @@ export function SearchDialog({ trigger }: { trigger: React.ReactNode }) {
         >
           <Search className="size-5 shrink-0 text-faint-ink" aria-hidden />
           <label htmlFor="site-search" className="sr-only">
-            Search publications
+            Search the site
           </label>
           <input
             id="site-search"
@@ -92,7 +111,7 @@ export function SearchDialog({ trigger }: { trigger: React.ReactNode }) {
             autoComplete="off"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search by title, author or keyword…"
+            placeholder="Search conferences, mentors, news, publications…"
             className="h-16 w-full bg-transparent text-[1.0625rem] text-ink outline-none placeholder:text-faint-ink [&::-webkit-search-cancel-button]:appearance-none"
           />
           {status.kind === "loading" && (
@@ -130,38 +149,51 @@ export function SearchDialog({ trigger }: { trigger: React.ReactNode }) {
             </p>
           )}
 
-          {status.kind === "done" && status.result.total === 0 && (
+          {status.kind === "done" && status.result.total === 0 && pages.length === 0 && (
             <div className="px-3 py-2">
-              <p className="font-serif text-lg text-ink">No publications match &ldquo;{status.query}&rdquo;.</p>
-              <p className="mt-1 text-sm text-muted-ink">Try fewer words, or search by an author&apos;s surname.</p>
+              <p className="font-serif text-lg text-ink">Nothing matches &ldquo;{status.query}&rdquo;.</p>
+              <p className="mt-1 text-sm text-muted-ink">Try fewer words, a person&apos;s surname, or a section such as &ldquo;mentorship&rdquo;.</p>
             </div>
           )}
 
-          {status.kind === "done" && status.result.total > 0 && (
-            <>
-              <p className="px-3 pb-2 text-sm text-muted-ink">
-                {status.result.total} {status.result.total === 1 ? "publication" : "publications"}
-              </p>
+          {status.kind === "done" &&
+            status.result.groups.map((group) => (
+              <section key={group.kind} className="mb-1">
+                <h3 className="px-3 pt-2 pb-1 text-xs font-semibold tracking-[0.08em] text-faint-ink uppercase">{group.label}</h3>
+                <ul>
+                  {group.items.map((hit) => (
+                    <li key={`${hit.kind}:${hit.slug}:${hit.title}`}>
+                      <Link
+                        href={hrefOf(hit)}
+                        onClick={() => setOpen(false)}
+                        className="block rounded-md px-3 py-2.5 hover:bg-brand-wash focus-visible:bg-brand-wash"
+                      >
+                        <span className="block font-serif text-[1.0625rem] leading-snug text-ink">
+                          {hit.kind === "mentor" ? displayName(hit.title) : hit.title}
+                        </span>
+                        {hit.description && <span className="mt-0.5 block text-[0.8125rem] leading-snug text-muted-ink">{hit.description}</span>}
+                        {hit.meta && <span className="mt-0.5 block text-xs text-faint-ink">{hit.meta}</span>}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ))}
+
+          {status.kind === "done" && pages.length > 0 && (
+            <section>
+              <h3 className="px-3 pt-2 pb-1 text-xs font-semibold tracking-[0.08em] text-faint-ink uppercase">Go to</h3>
               <ul>
-                {status.result.items.slice(0, 8).map((p) => (
-                  <li key={p.id}>
-                    <Link
-                      href={routes.publication(p.slug)}
-                      onClick={() => setOpen(false)}
-                      className="block rounded-md px-3 py-3 hover:bg-brand-wash focus-visible:bg-brand-wash"
-                    >
-                      <span className="flex flex-wrap items-center gap-2">
-                        <AreaBadge publication={p} className="py-0.5" />
-                        <DemoBadge show={p.source === "demo"} />
-                        <PublicationDate publication={p} className="text-xs text-faint-ink" />
-                      </span>
-                      <span className="mt-1.5 block font-serif text-[1.0625rem] leading-snug text-ink">{p.title}</span>
-                      <AuthorLine publication={p} className="mt-1 text-[0.8125rem] text-muted-ink" />
+                {pages.map((p) => (
+                  <li key={p.href}>
+                    <Link href={p.href} onClick={() => setOpen(false)} className="block rounded-md px-3 py-2.5 hover:bg-brand-wash focus-visible:bg-brand-wash">
+                      <span className="block text-[0.9375rem] text-ink">{p.label}</span>
+                      <span className="mt-0.5 block text-xs text-faint-ink">{p.section}</span>
                     </Link>
                   </li>
                 ))}
               </ul>
-            </>
+            </section>
           )}
         </div>
         <div className="hidden border-t border-rule bg-paper px-5 py-2.5 text-xs text-faint-ink sm:block">

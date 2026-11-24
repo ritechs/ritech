@@ -6,7 +6,8 @@
 export const siteConfig = {
   shortName: "RiTECHS",
   name: "Research, Innovation, Technology & Solution",
-  url: "https://ritechs.org",
+  /** Primary public address (Vercel redirects the bare domain here with a 308). */
+  url: "https://www.ritechs.org",
   description:
     "RiTECHS connects researchers, scholars and innovators through publications, international conferences, mentorship and research training.",
   logo: {

@@ -2,14 +2,8 @@ import Link from "next/link";
 import { ArrowRight, MapPin } from "lucide-react";
 import { MentorPhoto } from "@/components/home/mentor-photo";
 import { routes } from "@/lib/site";
+import { displayName } from "@/lib/text";
 import type { Mentor } from "@/lib/types";
-
-/** Names typed in all capitals or all lower case ("ARIF REZA", "shavan") shown in normal case. */
-function displayName(name: string) {
-  const letters = name.replace(/[^\p{L}]/gu, "");
-  if (!letters || (letters !== letters.toUpperCase() && letters !== letters.toLowerCase())) return name;
-  return name.toLowerCase().replace(/(^|[\s\-'’(])(\p{L})/gu, (_, sep: string, ch: string) => sep + ch.toUpperCase());
-}
 
 /**
  * Home-page mentor card: a portrait photo with an angled lower edge (like the
