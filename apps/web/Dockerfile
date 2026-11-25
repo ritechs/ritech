@@ -15,6 +15,11 @@ ENV NEXT_TELEMETRY_DISABLED=1
 # are pre-rendered empty; the API refreshes every page when it starts.
 ARG NEXT_PUBLIC_TURNSTILE_SITE_KEY=
 ENV NEXT_PUBLIC_TURNSTILE_SITE_KEY=$NEXT_PUBLIC_TURNSTILE_SITE_KEY
+# Where images come from. Public values: they end up in the pages the browser receives.
+ARG NEXT_PUBLIC_MEDIA_URL=
+ENV NEXT_PUBLIC_MEDIA_URL=$NEXT_PUBLIC_MEDIA_URL
+ARG NEXT_PUBLIC_LEGACY_ASSET_BASE=
+ENV NEXT_PUBLIC_LEGACY_ASSET_BASE=$NEXT_PUBLIC_LEGACY_ASSET_BASE
 RUN npm run build -w @ritechs/shared && npm run build -w @ritechs/web
 
 FROM node:22-bookworm-slim

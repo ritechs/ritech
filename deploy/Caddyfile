@@ -6,11 +6,12 @@
 	}
 }
 
-www.{$DOMAIN} {
-	redir https://{$DOMAIN}{uri} permanent
+# www is the public address (it matches siteConfig.url); the bare domain redirects to it.
+{$DOMAIN} {
+	redir https://www.{$DOMAIN}{uri} permanent
 }
 
-{$DOMAIN} {
+www.{$DOMAIN} {
 	encode zstd gzip
 
 	# Bodies above 12 MB are refused before they reach the app (largest upload is 10 MB).
