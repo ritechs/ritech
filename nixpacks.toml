@@ -1,0 +1,31 @@
+# Nixpacks build for the RiTECHS website (apps/web, Next.js standalone) — used by Dokploy.
+# Dokploy: Build Type = Nixpacks, Build Path = "/" (the repository root, so the npm workspaces resolve).
+# Mirrors apps/web/Dockerfile; the API keeps its own Dockerfile.
+
+[variables]
+NIXPACKS_NODE_VERSION = "22"
+NODE_ENV = "production"
+NEXT_TELEMETRY_DISABLED = "1"
+PORT = "3000"
+
+[phases.install]
+# Only the website and the shared package — the API and db packages are not needed.
+cmds = ["npm ci --include=dev --workspace @ritechs/web --workspace @ritechs/shared --include-workspace-root"]
+cacheDirectories = ["/root/.npm"]
+
+[phases.build]
+# The API is not reachable while the image builds, so database-backed sections are
+# pre-rendered empty; the API refreshes every page when it starts (same as the Dockerfile).
+cmds = [
+  "npm run build -w @ritechs/shared",
+  "npm run build -w @ritechs/web",
+  # The standalone server does not ship static assets or public/ — copy them next to server.js.
+  "cp -r apps/web/.next/static apps/web/.next/standalone/apps/web/.next/static",
+  "cp -r apps/web/public apps/web/.next/standalone/apps/web/public",
+]
+cacheDirectories = ["apps/web/.next/cache"]
+
+[start]
+# HOSTNAME must be overridden: inside a container it is the container id, and the
+# standalone server would bind only to that instead of every interface.
+cmd = "HOSTNAME=0.0.0.0 node apps/web/.next/standalone/apps/web/server.js"
