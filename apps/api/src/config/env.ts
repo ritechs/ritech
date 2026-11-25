@@ -15,6 +15,26 @@ const csv = z
   .optional()
   .transform((v) => (v ? v.split(",").map((s) => s.trim()).filter(Boolean) : []));
 
+/**
+ * Is the database on this machine or on a private container network?
+ *
+ * Those connections never leave the host, so they need no TLS. A single-label
+ * host name (no dot) is a container or service name — "postgres", but also the
+ * generated ones a platform gives a database, such as Dokploy's
+ * "ritechs-ritechs-baxkfc". Anything reachable over the internet has a dotted
+ * name or a public IP address, and must use TLS.
+ */
+function isPrivateDatabaseHost(url: string): boolean {
+  let host: string;
+  try {
+    host = new URL(url).hostname;
+  } catch {
+    return false;
+  }
+  if (host.startsWith("[")) host = host.slice(1, -1);
+  return host === "localhost" || host === "127.0.0.1" || host === "::1" || !host.includes(".");
+}
+
 const schema = z
   .object({
     NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
@@ -97,8 +117,8 @@ const schema = z
     for (const o of e.TRUSTED_ORIGINS) if (!o.startsWith("https://")) fail("TRUSTED_ORIGINS", `${o} must be https in production`);
     if (!e.SMTP_URL && !e.RESEND_API_KEY) fail("SMTP_URL", "or RESEND_API_KEY is required in production (verification and reset emails)");
     if (!e.INTERNAL_API_TOKEN) fail("INTERNAL_API_TOKEN", "is required in production");
-    if (!e.DATABASE_SSL && !/@(localhost|127\.0\.0\.1|postgres|db)[:/]/.test(e.DATABASE_URL))
-      fail("DATABASE_SSL", "must be true when the database is on another host");
+    if (!e.DATABASE_SSL && !isPrivateDatabaseHost(e.DATABASE_URL))
+      fail("DATABASE_SSL", "must be true when the database is reached over the internet (a managed database such as Neon)");
     if (e.STORAGE_DRIVER === "s3" && !(e.S3_BUCKET && e.S3_ACCESS_KEY_ID && e.S3_SECRET_ACCESS_KEY))
       fail("S3_BUCKET", "S3 storage needs S3_BUCKET, S3_ACCESS_KEY_ID and S3_SECRET_ACCESS_KEY");
   });
