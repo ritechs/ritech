@@ -1,31 +1,50 @@
-# Nixpacks build for the RiTECHS website (apps/web, Next.js standalone) — used by Dokploy.
-# Dokploy: Build Type = Nixpacks, Build Path = "/" (the repository root, so the npm workspaces resolve).
-# Mirrors apps/web/Dockerfile; the API keeps its own Dockerfile.
+# Nixpacks build for the WEBSITE (apps/web), used by Dokploy when the application's
+# build type is "Nixpacks". The repository is an npm workspaces monorepo, so every
+# command runs from the repository root, not from apps/web.
+#
+# Dokploy settings that go with this file:
+#   Build Type      Nixpacks
+#   Repository      ritechs/ritech, branch main
+#   Build Path      /            (the root: the website needs packages/shared)
+#   Port            3000
+#
+# The API has its own Dockerfile (apps/api/Dockerfile) and PostgreSQL is its own
+# service: this file builds the website alone. To run the whole stack in one go,
+# use Dokploy's "Compose" type with docker-compose.yml instead, which also brings
+# up Caddy, the API and the database.
+
+providers = ["node"]
 
 [variables]
-NIXPACKS_NODE_VERSION = "22"
-NODE_ENV = "production"
-NEXT_TELEMETRY_DISABLED = "1"
-PORT = "3000"
+  NEXT_TELEMETRY_DISABLED = "1"
+  # Public values, baked into the pages while they build. Set the real ones in
+  # Dokploy → Environment, or the browser asks the wrong host for images.
+  NEXT_PUBLIC_MEDIA_URL = ""
+  NEXT_PUBLIC_LEGACY_ASSET_BASE = ""
+  NEXT_PUBLIC_TURNSTILE_SITE_KEY = ""
+
+[phases.setup]
+  # The project needs Node 22.12 or newer.
+  nixPkgs = ["nodejs_22"]
 
 [phases.install]
-# Only the website and the shared package — the API and db packages are not needed.
-cmds = ["npm ci --include=dev --workspace @ritechs/web --workspace @ritechs/shared --include-workspace-root"]
-cacheDirectories = ["/root/.npm"]
+  # Only the website's workspace and the shared package it imports.
+  # --include=dev is required: TypeScript and Tailwind are build-time tools.
+  cmds = [
+    "npm ci --include=dev --include-workspace-root --workspace @ritechs/web --workspace @ritechs/shared",
+  ]
 
 [phases.build]
-# The API is not reachable while the image builds, so database-backed sections are
-# pre-rendered empty; the API refreshes every page when it starts (same as the Dockerfile).
-cmds = [
-  "npm run build -w @ritechs/shared",
-  "npm run build -w @ritechs/web",
-  # The standalone server does not ship static assets or public/ — copy them next to server.js.
-  "cp -r apps/web/.next/static apps/web/.next/standalone/apps/web/.next/static",
-  "cp -r apps/web/public apps/web/.next/standalone/apps/web/public",
-]
-cacheDirectories = ["apps/web/.next/cache"]
+  dependsOn = ["install"]
+  cmds = [
+    "npm run build -w @ritechs/shared",
+    "npm run build -w @ritechs/web",
+    # next build writes a self-contained server to .next/standalone but leaves the
+    # static assets out of it; without these two copies every page loads unstyled.
+    "cp -r apps/web/.next/static apps/web/.next/standalone/apps/web/.next/static",
+    "cp -r apps/web/public apps/web/.next/standalone/apps/web/public",
+  ]
 
 [start]
-# HOSTNAME must be overridden: inside a container it is the container id, and the
-# standalone server would bind only to that instead of every interface.
-cmd = "HOSTNAME=0.0.0.0 node apps/web/.next/standalone/apps/web/server.js"
+  # The standalone server reads PORT and HOSTNAME; 0.0.0.0 lets Dokploy's proxy reach it.
+  cmd = "HOSTNAME=0.0.0.0 NODE_ENV=production node apps/web/.next/standalone/apps/web/server.js"
