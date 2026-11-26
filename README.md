@@ -71,7 +71,7 @@ CI (`.github/workflows/ci.yml`) runs these plus a migration drift check and `npm
 
 1. Edit `packages/db/src/schema/*.ts`.
 2. `npm run db:generate` → review the new SQL in `packages/db/migrations/` and commit it.
-3. The API container runs `migrate` (as the schema owner, `MIGRATION_DATABASE_URL`) before it starts the API;
+3. The API container runs `npm run db:migrate` (with `DATABASE_URL`) before it starts the API;
    a failed migration stops the container. The API process itself never migrates.
 
 ## Production

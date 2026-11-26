@@ -2,7 +2,8 @@
 --
 --   psql "$SUPERUSER_URL" -v db=ritechs -v owner_pw="'…'" -v app_pw="'…'" -f packages/db/sql/roles.sql
 --
--- ritechs_owner  owns the schema; used ONLY by `npm run db:migrate` (MIGRATION_DATABASE_URL).
+-- ritechs_owner  owns the schema. Migrations run with DATABASE_URL, so if you use these roles,
+--                run `npm run db:migrate` with DATABASE_URL set to this role for that one command.
 -- ritechs_app    used by the API and worker (DATABASE_URL). It can read and write rows,
 --                but cannot create, alter or drop tables, so a compromised app process
 --                cannot destroy the schema or disable the audit-log trigger.

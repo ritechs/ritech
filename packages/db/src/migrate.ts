@@ -11,9 +11,9 @@ import { createDb, createPool } from "./client.js";
 import { loadEnv } from "./env.js";
 
 loadEnv();
-const url = process.env.MIGRATION_DATABASE_URL ?? process.env.DATABASE_URL;
+const url = process.env.DATABASE_URL;
 if (!url) {
-  console.error("Set MIGRATION_DATABASE_URL (or DATABASE_URL) in apps/api/.env, or pass it on the command line.");
+  console.error("Set DATABASE_URL in apps/api/.env, or pass it on the command line.");
   process.exit(1);
 }
 
