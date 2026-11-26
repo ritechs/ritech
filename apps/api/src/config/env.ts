@@ -92,11 +92,11 @@ const schema = z
     MEDIA_PUBLIC_URL: z.string().optional(),
     /** Where files uploaded to the old site are served: the old server, or a copy made with `legacy:assets` (e.g. "/legacy"). */
     LEGACY_ASSET_BASE: z.union([z.url(), z.string().regex(/^\/[\w/-]*$/)]).default("https://ritechs.org"),
-    S3_ENDPOINT: z.string().optional(),
+    R2_ENDPOINT: z.string().optional(),
     S3_REGION: z.string().default("auto"),
-    S3_BUCKET: z.string().optional(),
-    S3_ACCESS_KEY_ID: z.string().optional(),
-    S3_SECRET_ACCESS_KEY: z.string().optional(),
+    R2_BUCKET: z.string().optional(),
+    R2_ACCESS_KEY_ID: z.string().optional(),
+    R2_SECRET_ACCESS_KEY: z.string().optional(),
 
     /** Run the job worker inside the API process (fine for one server). Use `npm run start:worker` to split it out. */
     WORKER_IN_PROCESS: bool(true),
@@ -119,8 +119,8 @@ const schema = z
     if (!e.INTERNAL_API_TOKEN) fail("INTERNAL_API_TOKEN", "is required in production");
     if (!e.DATABASE_SSL && !isPrivateDatabaseHost(e.DATABASE_URL))
       fail("DATABASE_SSL", "must be true when the database is reached over the internet (a managed database such as Neon)");
-    if (e.STORAGE_DRIVER === "s3" && !(e.S3_BUCKET && e.S3_ACCESS_KEY_ID && e.S3_SECRET_ACCESS_KEY))
-      fail("S3_BUCKET", "S3 storage needs S3_BUCKET, S3_ACCESS_KEY_ID and S3_SECRET_ACCESS_KEY");
+    if (e.STORAGE_DRIVER === "s3" && !(e.R2_BUCKET && e.R2_ACCESS_KEY_ID && e.R2_SECRET_ACCESS_KEY))
+      fail("R2_BUCKET", "S3 storage needs R2_BUCKET, R2_ACCESS_KEY_ID and R2_SECRET_ACCESS_KEY");
   });
 
 export type Env = z.infer<typeof schema>;

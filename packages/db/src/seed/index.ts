@@ -11,7 +11,7 @@
  */
 import { eq } from "drizzle-orm";
 import { createDb, createPool, type Database } from "../client.js";
-import { loadRootEnv, requireDatabaseUrl } from "../env.js";
+import { loadEnv } from "../env.js";
 import * as s from "../schema/index.js";
 
 import { conferences, dtisb2027Details, type Speaker as WebSpeaker } from "./data/conferences.js";
@@ -123,8 +123,12 @@ async function seedNews(db: Database) {
   return added;
 }
 
-loadRootEnv();
-const url = requireDatabaseUrl();
+loadEnv();
+const url = process.env.DATABASE_URL;
+if (!url) {
+  console.error("Set DATABASE_URL in apps/api/.env, or pass it on the command line.");
+  process.exit(1);
+}
 const pool = createPool({ url, max: 2, ssl: process.env.DATABASE_SSL === "true", applicationName: "ritechs-seed", statementTimeoutMs: 0 });
 const db = createDb(pool);
 try {

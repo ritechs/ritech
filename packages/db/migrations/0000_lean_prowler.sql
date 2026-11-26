@@ -125,6 +125,8 @@ CREATE TABLE "conference_fees" (
 	"regular_amount" numeric(10, 2),
 	"online_amount" numeric(10, 2),
 	"currency" char(3) DEFAULT 'USD' NOT NULL,
+	"overseas_amount" numeric(10, 2),
+	"overseas_currency" char(3),
 	"note" text
 );
 --> statement-breakpoint
@@ -164,6 +166,11 @@ CREATE TABLE "conferences" (
 	"about" text,
 	"join_us" text,
 	"paper_submission" text,
+	"highlights" text,
+	"camera_ready" text,
+	"camera_ready_url" text,
+	"registration_note" text,
+	"social_links" jsonb DEFAULT '[]'::jsonb NOT NULL,
 	"publication" text[] DEFAULT '{}'::text[] NOT NULL,
 	"venue" text,
 	"location" text,
@@ -175,6 +182,9 @@ CREATE TABLE "conferences" (
 	"submission_url" text,
 	"cover_id" uuid,
 	"call_for_papers_id" uuid,
+	"legacy_cover_path" text,
+	"legacy_call_for_papers_path" text,
+	"legacy_camera_ready_path" text,
 	"status" "publish_status" DEFAULT 'draft' NOT NULL,
 	"featured" boolean DEFAULT false NOT NULL,
 	"published_at" timestamp with time zone,
@@ -233,6 +243,7 @@ CREATE TABLE "events" (
 	"starts_at" timestamp with time zone,
 	"ends_at" timestamp with time zone,
 	"timezone" text DEFAULT 'Europe/London' NOT NULL,
+	"schedule_note" text,
 	"fee" numeric(10, 2),
 	"currency" char(3) DEFAULT 'GBP' NOT NULL,
 	"capacity" integer,
@@ -259,6 +270,19 @@ CREATE TABLE "expertise" (
 	CONSTRAINT "expertise_slug_unique" UNIQUE("slug")
 );
 --> statement-breakpoint
+CREATE TABLE "funding_calls" (
+	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
+	"user_id" text NOT NULL,
+	"title" text NOT NULL,
+	"description" text DEFAULT '' NOT NULL,
+	"deadline" date,
+	"link" text,
+	"expertise_ids" uuid[] DEFAULT '{}'::uuid[] NOT NULL,
+	"open" boolean DEFAULT true NOT NULL,
+	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
+	"updated_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+--> statement-breakpoint
 CREATE TABLE "gallery_albums" (
 	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
 	"slug" text NOT NULL,
@@ -266,17 +290,21 @@ CREATE TABLE "gallery_albums" (
 	"description" text,
 	"taken_on" date,
 	"status" "publish_status" DEFAULT 'draft' NOT NULL,
+	"legacy_id" integer,
 	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
 	"updated_at" timestamp with time zone DEFAULT now() NOT NULL,
-	CONSTRAINT "gallery_albums_slug_unique" UNIQUE("slug")
+	CONSTRAINT "gallery_albums_slug_unique" UNIQUE("slug"),
+	CONSTRAINT "gallery_albums_legacy_id_unique" UNIQUE("legacy_id")
 );
 --> statement-breakpoint
 CREATE TABLE "gallery_items" (
 	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
 	"album_id" uuid NOT NULL,
-	"media_id" uuid NOT NULL,
+	"media_id" uuid,
+	"legacy_path" text,
 	"caption" text,
-	"position" smallint DEFAULT 0 NOT NULL
+	"position" smallint DEFAULT 0 NOT NULL,
+	CONSTRAINT "gallery_items_source_check" CHECK ("gallery_items"."media_id" IS NOT NULL OR "gallery_items"."legacy_path" IS NOT NULL)
 );
 --> statement-breakpoint
 CREATE TABLE "lookup_options" (
@@ -327,6 +355,16 @@ CREATE TABLE "member_expertise" (
 	CONSTRAINT "member_expertise_user_id_expertise_id_pk" PRIMARY KEY("user_id","expertise_id")
 );
 --> statement-breakpoint
+CREATE TABLE "member_messages" (
+	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
+	"from_user_id" text NOT NULL,
+	"to_user_id" text NOT NULL,
+	"subject" text NOT NULL,
+	"body" text NOT NULL,
+	"read_at" timestamp with time zone,
+	"created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+--> statement-breakpoint
 CREATE TABLE "member_profiles" (
 	"user_id" text PRIMARY KEY NOT NULL,
 	"type" "member_type" NOT NULL,
@@ -339,9 +377,15 @@ CREATE TABLE "member_profiles" (
 	"position" text NOT NULL,
 	"qualification" text,
 	"affiliation" text NOT NULL,
-	"country" char(2) NOT NULL,
+	"country" char(2),
 	"city" text,
 	"bio" text DEFAULT '' NOT NULL,
+	"research_field" text,
+	"citations" integer,
+	"links" jsonb DEFAULT '{}'::jsonb NOT NULL,
+	"projects" jsonb DEFAULT '[]'::jsonb NOT NULL,
+	"membership_label" text,
+	"legacy_mentor_id" integer,
 	"photo_id" uuid,
 	"legacy_photo_path" text,
 	"featured" boolean DEFAULT false NOT NULL,
@@ -358,6 +402,32 @@ CREATE TABLE "member_profiles" (
 	CONSTRAINT "member_profiles_legacy_id_unique" UNIQUE("legacy_id")
 );
 --> statement-breakpoint
+CREATE TABLE "member_requests" (
+	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
+	"kind" text NOT NULL,
+	"from_user_id" text NOT NULL,
+	"to_user_id" text NOT NULL,
+	"course_id" uuid,
+	"funding_id" uuid,
+	"message" text DEFAULT '' NOT NULL,
+	"status" text DEFAULT 'pending' NOT NULL,
+	"reply" text,
+	"responded_at" timestamp with time zone,
+	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
+	CONSTRAINT "member_requests_kind_chk" CHECK (kind IN ('mentorship', 'course', 'funding')),
+	CONSTRAINT "member_requests_status_chk" CHECK (status IN ('pending', 'accepted', 'declined', 'withdrawn'))
+);
+--> statement-breakpoint
+CREATE TABLE "member_resources" (
+	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
+	"user_id" text NOT NULL,
+	"title" text NOT NULL,
+	"media_id" uuid,
+	"url" text,
+	"is_public" boolean DEFAULT true NOT NULL,
+	"created_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+--> statement-breakpoint
 CREATE TABLE "membership_change_requests" (
 	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
 	"user_id" text NOT NULL,
@@ -371,6 +441,20 @@ CREATE TABLE "membership_change_requests" (
 	"created_at" timestamp with time zone DEFAULT now() NOT NULL
 );
 --> statement-breakpoint
+CREATE TABLE "mentor_courses" (
+	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
+	"user_id" text NOT NULL,
+	"title" text NOT NULL,
+	"description" text DEFAULT '' NOT NULL,
+	"duration" smallint,
+	"duration_unit" text DEFAULT 'week' NOT NULL,
+	"fee" numeric(10, 2),
+	"currency" char(3) DEFAULT 'GBP' NOT NULL,
+	"active" boolean DEFAULT true NOT NULL,
+	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
+	"updated_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+--> statement-breakpoint
 CREATE TABLE "news_posts" (
 	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
 	"slug" text NOT NULL,
@@ -379,6 +463,7 @@ CREATE TABLE "news_posts" (
 	"excerpt" text NOT NULL,
 	"body" text NOT NULL,
 	"cover_id" uuid,
+	"legacy_cover_path" text,
 	"status" "publish_status" DEFAULT 'draft' NOT NULL,
 	"published_at" timestamp with time zone,
 	"author_id" text,
@@ -428,13 +513,16 @@ CREATE TABLE "pages" (
 	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
 	"slug" text NOT NULL,
 	"title" text NOT NULL,
+	"intro" text,
 	"body" text DEFAULT '' NOT NULL,
 	"meta_description" text,
 	"status" "publish_status" DEFAULT 'draft' NOT NULL,
+	"legacy_id" integer,
 	"updated_by" text,
 	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
 	"updated_at" timestamp with time zone DEFAULT now() NOT NULL,
-	CONSTRAINT "pages_slug_unique" UNIQUE("slug")
+	CONSTRAINT "pages_slug_unique" UNIQUE("slug"),
+	CONSTRAINT "pages_legacy_id_unique" UNIQUE("legacy_id")
 );
 --> statement-breakpoint
 CREATE TABLE "publications" (
@@ -509,6 +597,7 @@ CREATE TABLE "speakers" (
 	"bio" text,
 	"website" text,
 	"photo_id" uuid,
+	"legacy_photo_path" text,
 	"legacy_id" integer,
 	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
 	"updated_at" timestamp with time zone DEFAULT now() NOT NULL,
@@ -591,6 +680,7 @@ ALTER TABLE "event_speakers" ADD CONSTRAINT "event_speakers_event_id_events_id_f
 ALTER TABLE "event_speakers" ADD CONSTRAINT "event_speakers_speaker_id_speakers_id_fk" FOREIGN KEY ("speaker_id") REFERENCES "public"."speakers"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "events" ADD CONSTRAINT "events_cover_id_media_id_fk" FOREIGN KEY ("cover_id") REFERENCES "public"."media"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "events" ADD CONSTRAINT "events_created_by_user_id_fk" FOREIGN KEY ("created_by") REFERENCES "public"."user"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "funding_calls" ADD CONSTRAINT "funding_calls_user_id_member_profiles_user_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."member_profiles"("user_id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "gallery_items" ADD CONSTRAINT "gallery_items_album_id_gallery_albums_id_fk" FOREIGN KEY ("album_id") REFERENCES "public"."gallery_albums"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "gallery_items" ADD CONSTRAINT "gallery_items_media_id_media_id_fk" FOREIGN KEY ("media_id") REFERENCES "public"."media"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "mail_group_members" ADD CONSTRAINT "mail_group_members_group_id_mail_groups_id_fk" FOREIGN KEY ("group_id") REFERENCES "public"."mail_groups"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
@@ -598,11 +688,20 @@ ALTER TABLE "mail_groups" ADD CONSTRAINT "mail_groups_created_by_user_id_fk" FOR
 ALTER TABLE "media" ADD CONSTRAINT "media_uploaded_by_user_id_fk" FOREIGN KEY ("uploaded_by") REFERENCES "public"."user"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "member_expertise" ADD CONSTRAINT "member_expertise_user_id_member_profiles_user_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."member_profiles"("user_id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "member_expertise" ADD CONSTRAINT "member_expertise_expertise_id_expertise_id_fk" FOREIGN KEY ("expertise_id") REFERENCES "public"."expertise"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "member_messages" ADD CONSTRAINT "member_messages_from_user_id_user_id_fk" FOREIGN KEY ("from_user_id") REFERENCES "public"."user"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "member_messages" ADD CONSTRAINT "member_messages_to_user_id_user_id_fk" FOREIGN KEY ("to_user_id") REFERENCES "public"."user"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "member_profiles" ADD CONSTRAINT "member_profiles_user_id_user_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."user"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "member_profiles" ADD CONSTRAINT "member_profiles_photo_id_media_id_fk" FOREIGN KEY ("photo_id") REFERENCES "public"."media"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "member_profiles" ADD CONSTRAINT "member_profiles_reviewed_by_user_id_fk" FOREIGN KEY ("reviewed_by") REFERENCES "public"."user"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "member_requests" ADD CONSTRAINT "member_requests_from_user_id_user_id_fk" FOREIGN KEY ("from_user_id") REFERENCES "public"."user"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "member_requests" ADD CONSTRAINT "member_requests_to_user_id_user_id_fk" FOREIGN KEY ("to_user_id") REFERENCES "public"."user"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "member_requests" ADD CONSTRAINT "member_requests_course_id_mentor_courses_id_fk" FOREIGN KEY ("course_id") REFERENCES "public"."mentor_courses"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "member_requests" ADD CONSTRAINT "member_requests_funding_id_funding_calls_id_fk" FOREIGN KEY ("funding_id") REFERENCES "public"."funding_calls"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "member_resources" ADD CONSTRAINT "member_resources_user_id_member_profiles_user_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."member_profiles"("user_id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "member_resources" ADD CONSTRAINT "member_resources_media_id_media_id_fk" FOREIGN KEY ("media_id") REFERENCES "public"."media"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "membership_change_requests" ADD CONSTRAINT "membership_change_requests_user_id_user_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."user"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "membership_change_requests" ADD CONSTRAINT "membership_change_requests_reviewed_by_user_id_fk" FOREIGN KEY ("reviewed_by") REFERENCES "public"."user"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "mentor_courses" ADD CONSTRAINT "mentor_courses_user_id_member_profiles_user_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."member_profiles"("user_id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "news_posts" ADD CONSTRAINT "news_posts_cover_id_media_id_fk" FOREIGN KEY ("cover_id") REFERENCES "public"."media"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "news_posts" ADD CONSTRAINT "news_posts_author_id_user_id_fk" FOREIGN KEY ("author_id") REFERENCES "public"."user"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "organisations" ADD CONSTRAINT "organisations_logo_id_media_id_fk" FOREIGN KEY ("logo_id") REFERENCES "public"."media"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
@@ -634,16 +733,25 @@ CREATE INDEX "contact_messages_status_idx" ON "contact_messages" USING btree ("s
 CREATE INDEX "email_campaigns_status_idx" ON "email_campaigns" USING btree ("status","created_at");--> statement-breakpoint
 CREATE INDEX "events_status_start_idx" ON "events" USING btree ("status","starts_at");--> statement-breakpoint
 CREATE INDEX "events_type_idx" ON "events" USING btree ("type");--> statement-breakpoint
+CREATE INDEX "funding_calls_open_idx" ON "funding_calls" USING btree ("open","deadline");--> statement-breakpoint
+CREATE INDEX "funding_calls_user_idx" ON "funding_calls" USING btree ("user_id");--> statement-breakpoint
 CREATE INDEX "gallery_items_album_idx" ON "gallery_items" USING btree ("album_id","position");--> statement-breakpoint
 CREATE UNIQUE INDEX "lookup_options_kind_name_idx" ON "lookup_options" USING btree ("kind","name");--> statement-breakpoint
 CREATE UNIQUE INDEX "mail_group_members_unique_idx" ON "mail_group_members" USING btree ("group_id","email");--> statement-breakpoint
 CREATE INDEX "media_uploaded_by_idx" ON "media" USING btree ("uploaded_by");--> statement-breakpoint
 CREATE INDEX "member_expertise_expertise_idx" ON "member_expertise" USING btree ("expertise_id");--> statement-breakpoint
+CREATE INDEX "member_messages_to_idx" ON "member_messages" USING btree ("to_user_id","created_at");--> statement-breakpoint
+CREATE INDEX "member_messages_from_idx" ON "member_messages" USING btree ("from_user_id","created_at");--> statement-breakpoint
 CREATE INDEX "member_profiles_type_status_idx" ON "member_profiles" USING btree ("type","status");--> statement-breakpoint
 CREATE INDEX "member_profiles_directory_idx" ON "member_profiles" USING btree ("type","status","show_in_directory","featured");--> statement-breakpoint
 CREATE INDEX "member_profiles_search_idx" ON "member_profiles" USING gin ("search");--> statement-breakpoint
+CREATE INDEX "member_requests_to_idx" ON "member_requests" USING btree ("to_user_id","status","created_at");--> statement-breakpoint
+CREATE INDEX "member_requests_from_idx" ON "member_requests" USING btree ("from_user_id","created_at");--> statement-breakpoint
+CREATE UNIQUE INDEX "member_requests_one_open_idx" ON "member_requests" USING btree ("kind","from_user_id","to_user_id",coalesce(course_id, '00000000-0000-0000-0000-000000000000'::uuid),coalesce(funding_id, '00000000-0000-0000-0000-000000000000'::uuid)) WHERE status IN ('pending', 'accepted');--> statement-breakpoint
+CREATE INDEX "member_resources_user_idx" ON "member_resources" USING btree ("user_id");--> statement-breakpoint
 CREATE UNIQUE INDEX "membership_change_one_pending_idx" ON "membership_change_requests" USING btree ("user_id") WHERE status = 'pending';--> statement-breakpoint
 CREATE INDEX "membership_change_status_idx" ON "membership_change_requests" USING btree ("status","created_at");--> statement-breakpoint
+CREATE INDEX "mentor_courses_user_idx" ON "mentor_courses" USING btree ("user_id");--> statement-breakpoint
 CREATE INDEX "news_posts_status_published_idx" ON "news_posts" USING btree ("status","published_at");--> statement-breakpoint
 CREATE INDEX "newsletter_status_idx" ON "newsletter_subscribers" USING btree ("status");--> statement-breakpoint
 CREATE UNIQUE INDEX "newsletter_token_idx" ON "newsletter_subscribers" USING btree ("token_hash");--> statement-breakpoint

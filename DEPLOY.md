@@ -57,7 +57,7 @@ Sign in to the Cloudflare account that manages **ritechs.org**.
 3. **R2 → Manage API tokens → Create API token** → permission **Object Read & Write**, only
    bucket `ritechs-media`. Copy the **Access Key ID**, **Secret Access Key** and the
    **S3 endpoint** (`https://<account-id>.r2.cloudflarestorage.com`).
-4. Fill `S3_ENDPOINT`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` in `.env` (for the upload
+4. Fill `R2_ENDPOINT`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` in `.env` (for the upload
    script below) **and** `.env.render`. Local development keeps `STORAGE_DRIVER=local`, so it
    never writes to the live bucket.
 

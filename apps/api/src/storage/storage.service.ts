@@ -20,8 +20,8 @@ export class StorageService {
       env.STORAGE_DRIVER === "s3"
         ? new S3Client({
             region: env.S3_REGION,
-            ...(env.S3_ENDPOINT ? { endpoint: env.S3_ENDPOINT } : {}),
-            credentials: { accessKeyId: env.S3_ACCESS_KEY_ID!, secretAccessKey: env.S3_SECRET_ACCESS_KEY! },
+            ...(env.R2_ENDPOINT ? { endpoint: env.R2_ENDPOINT } : {}),
+            credentials: { accessKeyId: env.R2_ACCESS_KEY_ID!, secretAccessKey: env.R2_SECRET_ACCESS_KEY! },
           })
         : null;
   }
@@ -36,7 +36,7 @@ export class StorageService {
     if (this.s3) {
       await this.s3.send(
         new PutObjectCommand({
-          Bucket: this.env.S3_BUCKET!,
+          Bucket: this.env.R2_BUCKET!,
           Key: key,
           Body: body,
           ContentType: contentType,
@@ -52,7 +52,7 @@ export class StorageService {
   }
 
   async remove(key: string) {
-    if (this.s3) await this.s3.send(new DeleteObjectCommand({ Bucket: this.env.S3_BUCKET!, Key: key }));
+    if (this.s3) await this.s3.send(new DeleteObjectCommand({ Bucket: this.env.R2_BUCKET!, Key: key }));
     else await rm(this.localPath(key), { force: true });
   }
 

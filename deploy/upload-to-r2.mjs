@@ -6,7 +6,7 @@
  *   npm run legacy:assets -w @ritechs/api -- --out ../../.r2-legacy
  *   node deploy/upload-to-r2.mjs .r2-legacy legacy
  *
- * Reads S3_ENDPOINT, S3_BUCKET, S3_ACCESS_KEY_ID and S3_SECRET_ACCESS_KEY from the
+ * Reads R2_ENDPOINT, R2_BUCKET, R2_ACCESS_KEY_ID and R2_SECRET_ACCESS_KEY from the
  * root .env. Files already in the bucket with the same size are skipped, so it is
  * safe to run again.
  */
@@ -24,7 +24,7 @@ if (!folderArg) {
   console.error("Usage: node deploy/upload-to-r2.mjs <folder> [prefix]");
   process.exit(1);
 }
-const need = ["S3_ENDPOINT", "S3_BUCKET", "S3_ACCESS_KEY_ID", "S3_SECRET_ACCESS_KEY"].filter((k) => !process.env[k]);
+const need = ["R2_ENDPOINT", "R2_BUCKET", "R2_ACCESS_KEY_ID", "R2_SECRET_ACCESS_KEY"].filter((k) => !process.env[k]);
 if (need.length) {
   console.error(`Missing in .env: ${need.join(", ")}`);
   process.exit(1);
@@ -39,10 +39,10 @@ const TYPES = {
 
 const s3 = new S3Client({
   region: process.env.S3_REGION || "auto",
-  endpoint: process.env.S3_ENDPOINT,
-  credentials: { accessKeyId: process.env.S3_ACCESS_KEY_ID, secretAccessKey: process.env.S3_SECRET_ACCESS_KEY },
+  endpoint: process.env.R2_ENDPOINT,
+  credentials: { accessKeyId: process.env.R2_ACCESS_KEY_ID, secretAccessKey: process.env.R2_SECRET_ACCESS_KEY },
 });
-const Bucket = process.env.S3_BUCKET;
+const Bucket = process.env.R2_BUCKET;
 const folder = path.resolve(folderArg);
 const prefix = prefixArg.replace(/^\/+|\/+$/g, "");
 
