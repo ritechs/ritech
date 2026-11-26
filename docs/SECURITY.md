@@ -34,7 +34,7 @@ covered by an automated test in `apps/api/test/` unless marked otherwise.
 | --- | --- |
 | SQL injection | Drizzle parameterised queries everywhere; LIKE wildcards escaped. |
 | XSS | Rich text sanitised on save (allow-list, `javascript:` stripped, links get `rel=noopener`); strict CSP on the website (`frame-ancestors 'none'`, no third-party scripts) and `default-src 'none'` on the API. ✅ tested |
-| Malicious uploads | File type read from the bytes; images decoded and re-encoded to WebP (strips EXIF/GPS, defeats polyglots), pixel limit against decompression bombs; files served with `nosniff` and a sandbox CSP; server-generated names. ✅ tested |
+| Malicious uploads | File type read from the bytes; images decoded and re-encoded to WebP (strips EXIF/GPS, defeats polyglots), pixel limit against decompression bombs; files stored in Cloudflare R2 and served from the bucket's own domain (`MEDIA_PUBLIC_URL`), never the site's origin; PDFs sent as attachments; server-generated names. Add `X-Content-Type-Options: nosniff` and a sandbox CSP on the media domain with a Cloudflare response-header Transform Rule. ✅ tested |
 | CSV formula injection | Cells starting with `= + - @` are neutralised in exports. ✅ tested |
 | Privilege escalation | Global "deny unless allowed" guard; editors cannot manage staff, security or send campaigns; admins cannot change their own role or remove the last admin; no impersonating admins. ✅ tested |
 | A compromised app process | The API connects as `ritechs_app`, which cannot create, alter or drop tables or disable the audit trigger; only the migration step uses the owner role. |
@@ -64,7 +64,7 @@ You cannot block your own address, a trusted proxy, or a range wider than /16 (I
 
 **Backups.** Nightly `docker compose exec -T postgres pg_dump -U ritechs_owner -Fc ritechs > ritechs-$(date +%F).dump`,
 copied off the server (e.g. to R2/S3) and kept for 30 days. Test a restore every quarter.
-Also back up the `uploads` volume unless using S3/R2.
+Uploaded files are in Cloudflare R2; turn on bucket versioning or copy the bucket elsewhere if they need a backup too.
 
 **Updates.** Merge dependency updates after CI passes; rebuild images monthly for OS patches.
 

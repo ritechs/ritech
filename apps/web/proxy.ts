@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 
 /**
- * When the website and the API run on different hosts (Vercel + Render), the API
+ * When the website and the API run on different hosts (Vercel + the API on a VPS), the API
  * only sees the hosting provider's addresses, so rate limits and IP blocks would
  * treat every visitor as one. This forwards /api requests to the API with the
  * visitor's address and a shared secret (EDGE_PROXY_SECRET) the API checks.

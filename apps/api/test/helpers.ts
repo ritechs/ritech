@@ -10,6 +10,7 @@ import { loadEnv, type Env } from "../src/config/env.js";
 import { DB } from "../src/database/database.module.js";
 import { JobsService } from "../src/jobs/jobs.service.js";
 import { MailService } from "../src/mail/mail.service.js";
+import { StorageService } from "../src/storage/storage.service.js";
 
 export const WEB = "http://localhost:3000";
 
@@ -23,16 +24,29 @@ export function testEnv(overrides: Record<string, string> = {}): Env {
     TRUSTED_PROXIES: "127.0.0.1/32,::1/128",
     PASSWORD_BREACH_CHECK: "false",
     REQUIRE_STAFF_2FA: "false",
-    UPLOAD_DIR: "/tmp/ritechs-test-uploads",
+    // Never reached: startApp swaps StorageService's R2 calls for an in-memory store.
+    R2_ENDPOINT: "https://test-account.r2.cloudflarestorage.com",
+    R2_BUCKET: "ritechs-test",
+    R2_ACCESS_KEY_ID: "test-key",
+    R2_SECRET_ACCESS_KEY: "test-secret",
+    MEDIA_PUBLIC_URL: "https://media.test",
     LOG_LEVEL: "fatal",
     ...overrides,
   });
+}
+
+export interface StoredFile {
+  body: Buffer;
+  contentType: string;
+  disposition?: string;
 }
 
 export interface TestApp {
   app: INestApplication;
   db: Database;
   http: () => ReturnType<typeof request.agent>;
+  /** Files "uploaded to R2" in this test run, by key. */
+  files: Map<string, StoredFile>;
   /** Runs queued background jobs (emails) now. */
   drain: () => Promise<void>;
   close: () => Promise<void>;
@@ -42,9 +56,15 @@ export async function startApp(overrides: Record<string, string> = {}): Promise<
   const app = await createApp(testEnv(overrides), pino({ level: "silent" }), { worker: false, cron: false });
   const db = app.get<Database>(DB);
   const jobs = app.get(JobsService);
+  // Tests never talk to Cloudflare: keep "uploaded" objects in memory instead.
+  const files = new Map<string, StoredFile>();
+  const storage = app.get(StorageService);
+  storage.put = async (key, body, contentType, disposition) => void files.set(key, { body, contentType, disposition });
+  storage.remove = async (key) => void files.delete(key);
   return {
     app,
     db,
+    files,
     http: () => request.agent(app.getHttpServer()),
     drain: async () => {
       await db.execute(sql`UPDATE jobs SET run_at = now() WHERE status = 'queued'`);

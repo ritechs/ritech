@@ -19,7 +19,6 @@ import { currentContext } from "./common/request-context.js";
 import { IpRulesService } from "./security/ip-rules.service.js";
 import { RateLimitService } from "./security/rate-limit.service.js";
 import { createSecurityMiddleware } from "./security/security.middleware.js";
-import { StorageService } from "./storage/storage.service.js";
 
 export async function createApp(env: Env, logger: Logger, opts: AppOptions): Promise<INestApplication> {
   const app = await NestFactory.create<NestExpressApplication>(AppModule.forRoot(env, opts), {
@@ -76,24 +75,6 @@ export async function createApp(env: Env, logger: Logger, opts: AppOptions): Pro
   // 6. JSON bodies: small, strict, JSON only (no urlencoded forms = no classic form CSRF).
   const json = express.json({ limit: "100kb", strict: true, type: "application/json" });
   app.use((req: express.Request, res: express.Response, next: express.NextFunction) => (req.path.startsWith("/api/auth/") ? next() : json(req, res, next)));
-
-  // 7. Uploaded files (local storage only; S3/R2 serves its own).
-  if (env.STORAGE_DRIVER === "local") {
-    server.use(
-      "/api/media",
-      express.static(app.get(StorageService).localRoot, {
-        dotfiles: "deny",
-        index: false,
-        redirect: false,
-        immutable: true,
-        maxAge: "365d",
-        setHeaders: (res) => {
-          res.setHeader("X-Content-Type-Options", "nosniff");
-          res.setHeader("Content-Security-Policy", "default-src 'none'; sandbox");
-        },
-      }),
-    );
-  }
 
   app.setGlobalPrefix("api");
   app.useGlobalFilters(new HttpExceptionFilter());

@@ -62,7 +62,7 @@ desktop.ini
 .turbo
 
 # ── Deployment (local only) ─────────────────────────────────
-# .env.render / .env.vercel hold production secrets (already covered by .env.* above).
+# .env.production / .env.vercel hold production secrets (already covered by .env.* above).
 .r2-legacy/
 .tmp-transfer/
 .dev.md5

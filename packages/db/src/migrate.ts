@@ -1,6 +1,7 @@
 /**
- * Applies pending SQL migrations from ./migrations. Run as its own deployment
- * step, before the new API version starts — never at app boot.
+ * Applies pending SQL migrations from ./migrations. The API image runs it first,
+ * in its own process, and starts the API only if it succeeds (apps/api/Dockerfile);
+ * the API process itself never migrates.
  *
  *   node dist/migrate.js
  */

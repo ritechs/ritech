@@ -96,7 +96,7 @@ Everything is stateless apart from Postgres, so you can grow in steps:
 1. Run 2+ API containers behind the web server (rate limits, lockouts and IP rules are
    shared through Postgres; maintenance tasks use advisory locks so only one instance runs them).
 2. Set `WORKER_IN_PROCESS=false` on the API and run `npm run start:worker` separately.
-3. Move uploads to R2/S3 (`STORAGE_DRIVER=s3`) and put Cloudflare in front for DDoS protection and edge caching.
+3. Put Cloudflare in front for DDoS protection and edge caching (uploads already live in Cloudflare R2, so API instances share no disk).
 4. Move Postgres to a managed service with point-in-time recovery. Add Redis only if
    measurements ever show the Postgres counters as a bottleneck.
 

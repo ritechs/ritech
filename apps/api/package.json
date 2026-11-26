@@ -9,7 +9,7 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "dev": "node scripts/dev.mjs",
     "dev:worker": "node scripts/dev.mjs worker",
-    "start": "node dist/main.js",
+    "start": "npm --prefix ../.. run db:migrate && node dist/main.js",
     "start:worker": "node dist/worker.js",
     "admin:create": "node --env-file-if-exists=../../.env dist/cli/create-admin.js",
     "test": "vitest run",

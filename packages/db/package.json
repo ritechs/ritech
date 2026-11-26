@@ -13,7 +13,7 @@
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "generate": "drizzle-kit generate",
-    "migrate": "drizzle-kit migrate",
+    "migrate": "node dist/migrate.js",
     "seed": "node dist/seed/index.js",
     "studio": "drizzle-kit studio"
   },

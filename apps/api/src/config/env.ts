@@ -64,7 +64,7 @@ const schema = z
     CLIENT_IP_HEADER: z.string().toLowerCase().optional(),
     /**
      * Shared secret between the website and the API when they run on different hosts
-     * (e.g. Vercel + Render). The website's proxy sends it with the visitor's IP, which
+     * (e.g. Vercel + the API on a VPS). The website's proxy sends it with the visitor's IP, which
      * the API then trusts instead of the TCP peer. Never send it to browsers.
      */
     EDGE_PROXY_SECRET: z.string().min(32, "EDGE_PROXY_SECRET must be at least 32 characters (openssl rand -base64 48).").optional(),
@@ -80,23 +80,26 @@ const schema = z
     SMTP_URL: z.string().optional(),
     /**
      * Sends mail over HTTPS (resend.com) instead of SMTP. Needed on hosts that block SMTP
-     * ports, such as Render's free plan. Used instead of SMTP_URL when both are set.
+     * ports, as some hosts do. Used instead of SMTP_URL when both are set.
      */
     RESEND_API_KEY: z.string().optional(),
     MAIL_FROM: z.string().default("RiTECHS <no-reply@ritechs.org>"),
     /** Where security notifications (new IP blocks, account lockouts) go. */
     SECURITY_ALERT_EMAIL: z.email().optional(),
 
-    STORAGE_DRIVER: z.enum(["local", "s3"]).default("local"),
-    UPLOAD_DIR: z.string().default("./uploads"),
-    MEDIA_PUBLIC_URL: z.string().optional(),
+    /**
+     * Uploaded files live in Cloudflare R2 (S3 API); nothing is written to local disk.
+     * R2 → your bucket → Settings → S3 API gives the endpoint (no bucket name at the end).
+     */
+    R2_ENDPOINT: z.url({ message: "is required: https://<account-id>.r2.cloudflarestorage.com" }),
+    R2_BUCKET: z.string().min(1, "is required (Cloudflare R2 bucket name)"),
+    R2_ACCESS_KEY_ID: z.string().min(1, "is required (R2 API token with Object Read & Write)"),
+    R2_SECRET_ACCESS_KEY: z.string().min(1, "is required (R2 API token with Object Read & Write)"),
+    S3_REGION: z.string().default("auto"),
+    /** The bucket's public address (r2.dev or a connected domain such as https://media.ritechs.org). */
+    MEDIA_PUBLIC_URL: z.url({ message: "is required: the R2 bucket's public URL, e.g. https://media.ritechs.org" }),
     /** Where files uploaded to the old site are served: the old server, or a copy made with `legacy:assets` (e.g. "/legacy"). */
     LEGACY_ASSET_BASE: z.union([z.url(), z.string().regex(/^\/[\w/-]*$/)]).default("https://ritechs.org"),
-    R2_ENDPOINT: z.string().optional(),
-    S3_REGION: z.string().default("auto"),
-    R2_BUCKET: z.string().optional(),
-    R2_ACCESS_KEY_ID: z.string().optional(),
-    R2_SECRET_ACCESS_KEY: z.string().optional(),
 
     /** Run the job worker inside the API process (fine for one server). Use `npm run start:worker` to split it out. */
     WORKER_IN_PROCESS: bool(true),
@@ -119,8 +122,6 @@ const schema = z
     if (!e.INTERNAL_API_TOKEN) fail("INTERNAL_API_TOKEN", "is required in production");
     if (!e.DATABASE_SSL && !isPrivateDatabaseHost(e.DATABASE_URL))
       fail("DATABASE_SSL", "must be true when the database is reached over the internet (a managed database such as Neon)");
-    if (e.STORAGE_DRIVER === "s3" && !(e.R2_BUCKET && e.R2_ACCESS_KEY_ID && e.R2_SECRET_ACCESS_KEY))
-      fail("R2_BUCKET", "S3 storage needs R2_BUCKET, R2_ACCESS_KEY_ID and R2_SECRET_ACCESS_KEY");
   });
 
 export type Env = z.infer<typeof schema>;

@@ -169,10 +169,10 @@ describe("uploads", () => {
     const m = await signedInMember(t);
     const png = await sharp({ create: { width: 1600, height: 1200, channels: 3, background: "#70243d" } }).png().withMetadata({ exif: { IFD0: { Artist: "secret" } } }).toBuffer();
     const res = await m.agent.post("/api/me/photo").attach("photo", png, { filename: "me.png", contentType: "image/png" }).expect(201);
-    expect(res.body.photoUrl).toMatch(/\.webp$/);
-    const file = await t.http().get(res.body.photoUrl).expect(200);
-    expect(file.headers["content-security-policy"]).toContain("sandbox");
-    const meta = await sharp(file.body as Buffer).metadata();
+    expect(res.body.photoUrl).toMatch(/^https:\/\/media\.test\/.+\.webp$/);
+    const file = t.files.get(res.body.photoUrl.replace("https://media.test/", ""));
+    expect(file?.contentType).toBe("image/webp");
+    const meta = await sharp(file!.body).metadata();
     expect(meta.format).toBe("webp");
     expect(meta.width).toBeLessThanOrEqual(800);
     expect(meta.exif).toBeUndefined();
