@@ -17,11 +17,11 @@ providers = ["node"]
 
 [variables]
   NEXT_TELEMETRY_DISABLED = "1"
-  # Public values, baked into the pages while they build. Set the real ones in
-  # Dokploy → Environment, or the browser asks the wrong host for images.
-  NEXT_PUBLIC_MEDIA_URL = ""
-  NEXT_PUBLIC_LEGACY_ASSET_BASE = ""
-  NEXT_PUBLIC_TURNSTILE_SITE_KEY = ""
+# NEXT_PUBLIC_MEDIA_URL, NEXT_PUBLIC_LEGACY_ASSET_BASE and
+# NEXT_PUBLIC_TURNSTILE_SITE_KEY are deliberately NOT listed here. They are
+# baked into the pages at build time and come from Dokploy → Environment;
+# naming them above with an empty default would override those values and
+# leave the browser blocking images from the media host.
 
 [phases.setup]
   # The project needs Node 22.12 or newer.
