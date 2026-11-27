@@ -33,11 +33,16 @@ const apiInternal = (process.env.API_INTERNAL_URL ?? "http://127.0.0.1:4000").re
 const turnstile = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ? " https://challenges.cloudflare.com" : "";
 
 /**
- * Where images and files come from: the old server (or its copy, NEXT_PUBLIC_LEGACY_ASSET_BASE)
- * and the bucket for new uploads (NEXT_PUBLIC_MEDIA_URL, e.g. Cloudflare R2). Both are allowed in
- * the CSP and for next/image. Must match LEGACY_ASSET_BASE / MEDIA_PUBLIC_URL on the API.
+ * Where images and files come from: the bucket holding the old site's uploads
+ * (NEXT_PUBLIC_LEGACY_ASSET_BASE) and the one for new uploads
+ * (NEXT_PUBLIC_MEDIA_URL) — in practice the same Cloudflare R2 bucket. Both are
+ * allowed in the CSP and for next/image, and must match LEGACY_ASSET_BASE /
+ * MEDIA_PUBLIC_URL on the API, which builds the URLs the browser receives.
+ *
+ * Nothing is hard-coded: the old ritechs.org server no longer serves uploads,
+ * and allowing a host that cannot answer only buys slow pages and 504s.
  */
-const mediaOrigins = [...new Set(["https://ritechs.org", process.env.NEXT_PUBLIC_LEGACY_ASSET_BASE, process.env.NEXT_PUBLIC_MEDIA_URL].flatMap((u) => (u && /^https:\/\//.test(u) ? [new URL(u)] : [])).map((u) => u.origin))];
+const mediaOrigins = [...new Set([process.env.NEXT_PUBLIC_LEGACY_ASSET_BASE, process.env.NEXT_PUBLIC_MEDIA_URL].flatMap((u) => (u && /^https:\/\//.test(u) ? [new URL(u)] : [])).map((u) => u.origin))];
 const mediaSrc = mediaOrigins.join(" ");
 
 /**
@@ -91,11 +96,8 @@ const nextConfig: NextConfig = {
     },
   },
   images: {
-    // Mentor photos and partner logos still live on the old server (see lib/assets.ts).
-    remotePatterns: [
-      { protocol: "https", hostname: "ritechs.org", pathname: "/uploads/**" },
-      ...mediaOrigins.filter((o) => o !== "https://ritechs.org").map((o) => ({ protocol: "https" as const, hostname: new URL(o).hostname, pathname: "/**" })),
-    ],
+    // Only the media hosts above; an empty list means next/image optimises nothing remote.
+    remotePatterns: mediaOrigins.map((o) => ({ protocol: "https" as const, hostname: new URL(o).hostname, pathname: "/**" })),
   },
   async headers() {
     return [

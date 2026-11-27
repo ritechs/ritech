@@ -1,11 +1,14 @@
 /**
- * Files uploaded to the old site (photos, logos, posters, PDFs) are served
- * from its /uploads folder. `npm run legacy:assets -w @ritechs/api -- --out
- * apps/web/public/legacy` copies them here; then set
- * NEXT_PUBLIC_LEGACY_ASSET_BASE=/legacy (and LEGACY_ASSET_BASE=/legacy for the
- * API) so the site no longer depends on the old server.
+ * Files uploaded to the old site (photos, logos, posters, PDFs) kept their
+ * original keys, like uploads/1635687016.jpg, and are now served from the
+ * media bucket: set NEXT_PUBLIC_LEGACY_ASSET_BASE to its public address, the
+ * same value as LEGACY_ASSET_BASE on the API.
+ *
+ * There is deliberately no default. The old server is gone, so a base pointing
+ * at it would leave next/image waiting on a dead host for every photo on the
+ * page; empty makes the misconfiguration obvious and fails at once instead.
  */
-export const LEGACY_ASSET_BASE = (process.env.NEXT_PUBLIC_LEGACY_ASSET_BASE ?? "https://ritechs.org").replace(/\/$/, "");
+export const LEGACY_ASSET_BASE = (process.env.NEXT_PUBLIC_LEGACY_ASSET_BASE ?? "").replace(/\/$/, "");
 
 export function legacyAsset(path: string) {
   // Absolute URLs and site paths (uploads served by the API) are used as they are.
