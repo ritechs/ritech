@@ -28,12 +28,14 @@ export async function Hero() {
           technology-driven solutions.
         </p>
         <div className={`mt-9 flex w-full flex-col justify-center gap-3 sm:w-auto sm:flex-row ${enter} motion-safe:delay-300`}>
+          {/* Explore Publications — hidden for now, kept so it can be put back in one line.
           <Button asChild size="lg" variant="highlight">
             <Link href={routes.publications}>
               Explore Publications <ArrowRight aria-hidden />
             </Link>
           </Button>
-          <Button asChild size="lg" variant="outline-inverse" className="border-white/70">
+          */}
+          <Button asChild size="lg" variant="highlight">
             <Link href={routes.register}>Join Our Research Community</Link>
           </Button>
         </div>

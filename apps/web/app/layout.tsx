@@ -3,6 +3,7 @@ import { HideOnAdmin } from "@/components/layout/hide-on-admin";
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import { SiteHeader } from "@/components/layout/site-header";
+import { JoinCta } from "@/components/layout/join-cta";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { siteConfig } from "@/lib/site";
 import "./globals.css";
@@ -109,6 +110,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <Suspense>
           <HideOnAdmin>
             <SiteFooter />
+          </HideOnAdmin>
+        </Suspense>
+        <Suspense>
+          <HideOnAdmin>
+            <JoinCta />
           </HideOnAdmin>
         </Suspense>
       </body>

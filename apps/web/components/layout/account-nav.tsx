@@ -121,17 +121,19 @@ export function MobileAccountNav() {
   const user = useSession();
   const [signingOut, doSignOut] = useSignOut();
 
+  // Stacked rather than side by side: the call to action is written out in full
+  // here, which no half-width button in a 24rem sheet could hold on one line.
   if (!user)
     return (
-      <div className={cn("grid grid-cols-2 gap-2 border-t border-rule p-5", user === undefined && "invisible")}>
+      <div className={cn("grid gap-2 border-t border-rule p-5", user === undefined && "invisible")}>
         <SheetClose asChild>
-          <Button asChild variant="outline" size="lg">
-            <Link href={routes.login}>Login</Link>
+          <Button asChild size="lg">
+            <Link href={routes.register}>Join Our Research Community</Link>
           </Button>
         </SheetClose>
         <SheetClose asChild>
-          <Button asChild size="lg">
-            <Link href={routes.register}>Register</Link>
+          <Button asChild variant="outline" size="lg">
+            <Link href={routes.login}>Login</Link>
           </Button>
         </SheetClose>
       </div>

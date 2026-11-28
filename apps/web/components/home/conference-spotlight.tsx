@@ -69,11 +69,6 @@ export function ConferenceSpotlight({ conf, photos }: { conf: AcademicEvent; pho
 
           <div className="mt-8 flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
             <Button asChild variant="highlight">
-              <Link href={routes.conference(conf.slug)}>
-                Explore the Conference <ArrowRight aria-hidden />
-              </Link>
-            </Button>
-            <Button asChild variant="outline-inverse" className="border-white/70">
               <Link href={routes.register}>Join Our Research Community</Link>
             </Button>
           </div>
