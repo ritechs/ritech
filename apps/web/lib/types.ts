@@ -179,6 +179,8 @@ export interface ImpactStat {
   suffix?: string;
   label: string;
   description: string;
+  /** Picks this figure out from the rest of the row. */
+  accent?: boolean;
 }
 
 export type MentorLinkKind = "orcid" | "scholar" | "scopus" | "researchgate" | "website" | "linkedin" | "twitter" | "facebook" | "instagram";

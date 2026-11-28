@@ -1,27 +1,13 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ConferenceSpotlight } from "@/components/home/conference-spotlight";
-import type { HeroPhoto } from "@/components/home/hero-gallery";
 import { Reveal } from "@/components/home/reveal";
 import { SectionHeading } from "@/components/home/section-heading";
 import { services } from "@/lib/data/services";
-import { getFeaturedConference, getGallery } from "@/lib/server/content";
+import { getFeaturedConference } from "@/lib/server/content";
 import { routes } from "@/lib/site";
 
 type Card = { href: string; title: string; text: string; image: string };
-
-/** Up to three photos from the newest albums, for the strip in the spotlight. */
-async function recentPhotos(limit = 3): Promise<HeroPhoto[]> {
-  const albums = await getGallery();
-  const out: HeroPhoto[] = [];
-  for (const album of albums) {
-    for (const photo of album.photos) {
-      out.push(photo);
-      if (out.length === limit) return out;
-    }
-  }
-  return out;
-}
 
 /**
  * "Trending at RiTECHS": the featured conference in full — name, theme, dates,
@@ -29,7 +15,7 @@ async function recentPhotos(limit = 3): Promise<HeroPhoto[]> {
  * come here for, mentorship and publication support.
  */
 export async function Trending() {
-  const [conf, photos] = await Promise.all([getFeaturedConference(), recentPhotos()]);
+  const conf = await getFeaturedConference();
   const mentorship = services.find((s) => s.id === "mentorship")!;
   const publication = services.find((s) => s.id === "publication")!;
   const cards: Card[] = [
@@ -43,7 +29,7 @@ export async function Trending() {
         <SectionHeading id="trending-heading" title="Trending at RiTECHS" />
         {conf && (
           <Reveal className="mt-10">
-            <ConferenceSpotlight conf={conf} photos={photos} />
+            <ConferenceSpotlight conf={conf} />
           </Reveal>
         )}
         <ul className="mt-6 grid gap-6 md:grid-cols-2 lg:mt-8 lg:gap-8">

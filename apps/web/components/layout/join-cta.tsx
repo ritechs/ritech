@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { ArrowRight } from "lucide-react";
 import { useSession } from "@/lib/auth/session";
 import { routes } from "@/lib/site";
@@ -17,11 +18,13 @@ import { cn } from "@/lib/utils";
  * the header alone.
  *
  * It stays out of the way of people it does not apply to: anyone already signed
- * in, and anyone who has scrolled to the footer, where the same invitation is
- * already on the page.
+ * in, anyone who has scrolled to the footer, where the same invitation is
+ * already on the page, and every page but the home page — elsewhere the reader
+ * came for the page they are on, not to be followed down it.
  */
 export function JoinCta() {
   const user = useSession();
+  const home = usePathname() === "/";
   const [shown, setShown] = useState(false);
 
   useEffect(() => {
@@ -71,7 +74,7 @@ export function JoinCta() {
     };
   }, []);
 
-  if (user) return null;
+  if (user || !home) return null;
 
   return (
     <Link

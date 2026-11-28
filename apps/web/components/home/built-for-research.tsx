@@ -5,10 +5,8 @@ import { SectionHeading } from "@/components/home/section-heading";
 import { routes } from "@/lib/site";
 
 const links = [
-  { label: "Explore Publications", href: routes.publications },
   { label: "Find a Mentor", href: routes.mentorship },
   { label: "Attend a Conference", href: routes.conferences },
-  { label: "Join Our Research Community", href: routes.register },
 ];
 
 /** Dark patterned band with the research-areas network and quick links, like "Built for Your Future" on usf.edu. */

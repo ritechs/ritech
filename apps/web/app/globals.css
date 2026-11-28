@@ -467,3 +467,11 @@
     outline: 2px solid var(--brand);
   }
 }
+
+/* Sponsor logos sliding across the conference page: the row is rendered twice,
+   so sliding it by exactly half its width returns to an identical frame. */
+@keyframes ticker {
+  to {
+    transform: translateX(-50%);
+  }
+}

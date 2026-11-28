@@ -6,6 +6,8 @@ import { BuiltForResearch } from "@/components/home/built-for-research";
 import { ImpactStats } from "@/components/home/impact-stats";
 import { FeaturedResearch } from "@/components/home/featured-research";
 import { ResearchAreas } from "@/components/home/research-areas";
+// EventsSection is kept imported for the commented-out section below.
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 import { EventsSection, ProgrammeTiles } from "@/components/home/events-section";
 import { HowItWorks } from "@/components/home/how-it-works";
 import { MentorshipSection } from "@/components/home/mentorship-section";
@@ -72,7 +74,10 @@ export default async function HomePage() {
       <ImpactStats />
       <ResearchAreas />
       <FeaturedResearch />
+      {/* Conferences & Academic Events — hidden for now; the featured conference
+          is already in Trending at RiTECHS above. Uncomment to bring it back.
       <EventsSection />
+      */}
       <ProgrammeTiles />
       <HowItWorks />
       <MentorshipSection />

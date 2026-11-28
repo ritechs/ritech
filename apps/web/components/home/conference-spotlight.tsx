@@ -2,7 +2,6 @@ import Link from "next/link";
 import { ArrowRight, CalendarDays, MapPin } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { HeroCountdown } from "@/components/home/hero-countdown";
-import { HeroGallery, type HeroPhoto } from "@/components/home/hero-gallery";
 import { routes } from "@/lib/site";
 import type { AcademicEvent } from "@/lib/types";
 import { formatDateRange, formatPublicationDate } from "@/lib/utils";
@@ -24,14 +23,13 @@ function Fact({ icon: Icon, label, value }: { icon: typeof CalendarDays; label: 
 
 /**
  * The featured conference as a dark panel inside a light section: name, theme,
- * dates and place on one side; a live countdown, the next deadlines and a few
- * photos from past events on the other.
+ * dates and place on one side; a live countdown and the next deadlines on the
+ * other.
  *
  * Everything comes from the conference marked featured in the dashboard, so a
- * new year needs no code change. The photos still live on the old server, so
- * the strip hides itself when they cannot be loaded.
+ * new year needs no code change.
  */
-export function ConferenceSpotlight({ conf, photos }: { conf: AcademicEvent; photos: HeroPhoto[] }) {
+export function ConferenceSpotlight({ conf }: { conf: AcademicEvent }) {
   const year = conf.startsAt.slice(0, 4);
   // Acronyms often already carry the year ("DTISB-2027"); don't print it twice.
   const badge = conf.shortTitle ? (conf.shortTitle.includes(year) ? conf.shortTitle : `${conf.shortTitle} ${year}`) : null;
@@ -98,7 +96,6 @@ export function ConferenceSpotlight({ conf, photos }: { conf: AcademicEvent; pho
               <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden />
             </Link>
           </div>
-          {photos.length > 0 && <HeroGallery photos={photos} className="mt-4" />}
         </div>
       </div>
     </article>

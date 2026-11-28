@@ -1,7 +1,6 @@
 import { isRichHtml, richExcerpt, richToPlainText, textToRichHtml } from "@ritechs/shared";
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CalendarDays, Download, ExternalLink, MapPin } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -9,11 +8,12 @@ import { PageHeader } from "@/components/page/page-header";
 import { BulletList, ContactCard, PageBody, SectionTitle } from "@/components/page/content";
 import { RichContent, RichText } from "@/components/page/rich-text";
 import { ConferenceStatus, conferenceStatus } from "@/components/conferences/conference-card";
+import { ConferenceMoments, KeyDatesBand, SponsorTicker } from "@/components/conferences/conference-bands";
 import { LegacyImage } from "@/components/media/legacy-image";
-import { getConferencePage, getConferences, type FeeRow } from "@/lib/server/content";
+import { getConferencePage, getConferences, getGallery, type FeeRow } from "@/lib/server/content";
 import { routes } from "@/lib/site";
 import { getToday } from "@/lib/today";
-import { formatDateRange, formatPublicationDate, initials, staticSlugs } from "@/lib/utils";
+import { formatDateRange, initials, staticSlugs } from "@/lib/utils";
 
 export async function generateStaticParams() {
   return staticSlugs((await getConferences()).filter((c) => !c.externalUrl).map((c) => c.slug));
@@ -74,9 +74,8 @@ async function ConferencePageContent({ params }: { params: PageProps<"/conferenc
         </div>
         {status === "upcoming" && (
           <div className="mt-7 flex flex-col gap-3 sm:flex-row">
-            <Button asChild><Link href={`${routes.register}?event=${c.slug}`}>Register Your Interest</Link></Button>
-            {d.submissionHtml && <Button asChild variant="outline"><a href="#submission">Paper Submission Guide</a></Button>}
-            {c.submissionUrl && <Button asChild variant="outline"><a href={c.submissionUrl} target="_blank" rel="noopener noreferrer">Submit a Paper</a></Button>}
+            {d.submissionHtml && <Button asChild variant="highlight"><a href="#submission">Paper Submission Guide</a></Button>}
+            {c.submissionUrl && <Button asChild variant="highlight"><a href={c.submissionUrl} target="_blank" rel="noopener noreferrer">Submit a Paper</a></Button>}
           </div>
         )}
         {d.callForPapersUrl && (
@@ -86,22 +85,12 @@ async function ConferencePageContent({ params }: { params: PageProps<"/conferenc
         )}
       </PageHeader>
 
+      <SponsorTicker sponsors={d.sponsors} />
+      <KeyDatesBand dates={c.keyDates} today={today} />
+
       <PageBody
         aside={
           <>
-            {c.keyDates.length > 0 && (
-              <section className="rounded-lg border border-rule bg-surface p-6">
-                <h2 className="font-serif text-xl text-ink">Important Dates</h2>
-                <ol className="mt-4 divide-y divide-rule">
-                  {c.keyDates.map((k) => (
-                    <li key={k.label} className="flex flex-col gap-0.5 py-3 first:pt-0 last:pb-0">
-                      <span className="text-sm text-muted-ink">{k.label}</span>
-                      <time dateTime={k.date} className="font-medium text-ink numerals-tabular">{formatPublicationDate(k.date)}</time>
-                    </li>
-                  ))}
-                </ol>
-              </section>
-            )}
             {d.coverUrl && (
               <figure className="overflow-hidden rounded-lg border border-rule bg-paper">
                 <div className="relative aspect-[3/4]">
@@ -317,33 +306,6 @@ async function ConferencePageContent({ params }: { params: PageProps<"/conferenc
           </>
         )}
 
-        {d.sponsors.length > 0 && (
-          <>
-            <SectionTitle>Sponsors and Partners</SectionTitle>
-            <ul className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3">
-              {d.sponsors.map((sp) => {
-                const body = (
-                  <>
-                    <span className="relative flex h-16 w-full items-center justify-center">
-                      <LegacyImage path={sp.logo} alt="" sizes="160px" fit="contain" fallback={<span className="font-serif text-lg text-brand">{initials(sp.name)}</span>} />
-                    </span>
-                    <span className="mt-3 text-center text-sm leading-snug text-ink">{sp.name}</span>
-                  </>
-                );
-                return (
-                  <li key={sp.name}>
-                    {sp.website ? (
-                      <a href={sp.website} target="_blank" rel="noopener noreferrer" className="flex h-full flex-col items-center rounded-lg border border-rule bg-surface p-4 transition-colors hover:border-rule-strong">{body}</a>
-                    ) : (
-                      <div className="flex h-full flex-col items-center rounded-lg border border-rule bg-surface p-4">{body}</div>
-                    )}
-                  </li>
-                );
-              })}
-            </ul>
-          </>
-        )}
-
         {d.committee.length > 0 && (
           <>
             <SectionTitle>Organising Committee</SectionTitle>
@@ -362,6 +324,8 @@ async function ConferencePageContent({ params }: { params: PageProps<"/conferenc
           </>
         )}
       </PageBody>
+
+      <ConferenceMoments albums={await getGallery()} />
     </main>
   );
 }
