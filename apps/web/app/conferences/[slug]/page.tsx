@@ -8,7 +8,7 @@ import { PageHeader } from "@/components/page/page-header";
 import { BulletList, ContactCard, PageBody, SectionTitle } from "@/components/page/content";
 import { RichContent, RichText } from "@/components/page/rich-text";
 import { ConferenceStatus, conferenceStatus } from "@/components/conferences/conference-card";
-import { ConferenceMoments, KeyDatesBand, SponsorTicker } from "@/components/conferences/conference-bands";
+import { ConferenceMoments, KeyDatesBand, SpeakerGrid, SponsorTicker } from "@/components/conferences/conference-bands";
 import { LegacyImage } from "@/components/media/legacy-image";
 import { getConferencePage, getConferences, getGallery, type FeeRow } from "@/lib/server/content";
 import { routes } from "@/lib/site";
@@ -53,20 +53,21 @@ async function ConferencePageContent({ params }: { params: PageProps<"/conferenc
     <main id="main" className="flex-1">
       <PageHeader
         title={c.title}
+        backdrop={c.poster}
         crumbs={[{ label: "Home", href: "/" }, { label: "Conference", href: routes.conferences }, { label: c.acronym }]}
       >
-        <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-[0.9375rem] text-ink">
-          <span className="font-serif text-xl text-brand" translate="no">{c.acronym}</span>
+        <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-[0.9375rem] text-white/85">
+          <span className="font-serif text-xl text-white" translate="no">{c.acronym}</span>
           <ConferenceStatus status={status} />
           {c.startDate && (
             <span className="inline-flex items-center gap-2">
-              <CalendarDays className="size-4 text-brand" aria-hidden />
+              <CalendarDays className="size-4 text-highlight" aria-hidden />
               {formatDateRange(c.startDate, c.endDate ?? c.startDate)}
             </span>
           )}
           {c.location && (
             <span className="inline-flex items-center gap-2">
-              <MapPin className="size-4 text-brand" aria-hidden />
+              <MapPin className="size-4 text-highlight" aria-hidden />
               {c.location}
               {c.format === "Hybrid" && " (hybrid)"}
             </span>
@@ -79,7 +80,7 @@ async function ConferencePageContent({ params }: { params: PageProps<"/conferenc
           </div>
         )}
         {d.callForPapersUrl && (
-          <a href={d.callForPapersUrl} target="_blank" rel="noopener noreferrer" className="tap-target mt-5 inline-flex items-center gap-2 rounded-sm text-[0.9375rem] font-medium text-brand hover:underline">
+          <a href={d.callForPapersUrl} target="_blank" rel="noopener noreferrer" className="tap-target mt-5 inline-flex items-center gap-2 rounded-sm text-[0.9375rem] font-medium text-white hover:underline">
             <Download className="size-4" aria-hidden /> Call for Papers (PDF)
           </a>
         )}
@@ -192,21 +193,7 @@ async function ConferencePageContent({ params }: { params: PageProps<"/conferenc
         {c.speakers.length > 0 && (
           <>
             <SectionTitle>Speakers</SectionTitle>
-            <ul className="mt-6 grid gap-3 sm:grid-cols-2">
-              {c.speakers.map((s) => (
-                <li key={s.name} className="flex items-center gap-4 rounded-lg border border-rule bg-surface p-4">
-                  <span className="relative inline-flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-md bg-brand-wash font-serif text-lg text-brand">
-                    <LegacyImage path={s.photo} alt="" sizes="56px" fallback={<span aria-hidden>{initials(s.name)}</span>} />
-                  </span>
-                  <div className="min-w-0">
-                    <p className="font-serif text-[1.0625rem] leading-snug text-ink">{s.name}</p>
-                    {(s.role || s.organisation) && (
-                      <p className="text-sm text-muted-ink">{[s.role, s.organisation].filter(Boolean).join(", ")}</p>
-                    )}
-                  </div>
-                </li>
-              ))}
-            </ul>
+            <SpeakerGrid speakers={c.speakers} />
           </>
         )}
 

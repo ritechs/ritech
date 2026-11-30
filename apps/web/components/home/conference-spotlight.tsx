@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { ArrowRight, CalendarDays, MapPin } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { HeroCountdown } from "@/components/home/hero-countdown";
 import { routes } from "@/lib/site";
 import type { AcademicEvent } from "@/lib/types";
@@ -65,11 +64,6 @@ export function ConferenceSpotlight({ conf }: { conf: AcademicEvent }) {
             {conf.location && <Fact icon={MapPin} label="Location" value={conf.location} />}
           </div>
 
-          <div className="mt-8 flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
-            <Button asChild variant="highlight">
-              <Link href={routes.register}>Join Our Research Community</Link>
-            </Button>
-          </div>
         </div>
 
         <div>

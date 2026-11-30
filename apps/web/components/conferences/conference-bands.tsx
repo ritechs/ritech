@@ -1,6 +1,6 @@
 import { CalendarCheck2, CalendarClock } from "lucide-react";
 import { LegacyImage } from "@/components/media/legacy-image";
-import type { GalleryAlbum } from "@/lib/types";
+import type { GalleryAlbum, Speaker } from "@/lib/types";
 import { cn, formatPublicationDate, initials } from "@/lib/utils";
 
 export interface Sponsor {
@@ -145,5 +145,42 @@ export function ConferenceMoments({ albums, limit = 5 }: { albums: GalleryAlbum[
         </div>
       </div>
     </section>
+  );
+}
+
+/**
+ * Speakers as large portrait cards rather than a list of thumbnails.
+ *
+ * People come to a conference page to see who is speaking, and a 56px avatar
+ * beside two lines of text does not let them. The portrait is round and large,
+ * the name carries the card, and affiliation sits under it; a speaker with no
+ * photograph on file keeps the same shape, with their initials in the circle,
+ * so one missing picture never breaks the row.
+ */
+export function SpeakerGrid({ speakers }: { speakers: Speaker[] }) {
+  if (speakers.length === 0) return null;
+  return (
+    <ul className="mt-7 grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-3">
+      {speakers.map((s) => (
+        <li
+          key={s.name}
+          className="group flex flex-col items-center rounded-2xl border border-rule bg-surface px-5 pt-8 pb-7 text-center transition-shadow hover:shadow-[0_18px_40px_-26px_rgba(32,33,36,0.55)]"
+        >
+          <span className="relative inline-flex size-28 shrink-0 items-center justify-center overflow-hidden rounded-full bg-brand-wash font-serif text-3xl text-brand ring-4 ring-brand-wash sm:size-32">
+            <LegacyImage path={s.photo} alt="" sizes="128px" fallback={<span aria-hidden>{initials(s.name)}</span>} />
+          </span>
+          <p className="mt-5 font-serif text-[1.125rem] leading-snug text-ink [text-wrap:balance] sm:text-[1.25rem]">{s.name}</p>
+          {s.role && <p className="mt-1.5 text-sm leading-snug text-muted-ink [text-wrap:balance]">{s.role}</p>}
+          {s.organisation && <p className="mt-0.5 text-sm leading-snug font-medium text-brand [text-wrap:balance]">{s.organisation}</p>}
+          {/* A rule that fills in on hover: enough to make the card feel alive
+              without promising a link the card does not have. */}
+          {/* mt-auto on the wrapper, so the rule sits on one line across a row
+              whatever length the names and affiliations above it run to. */}
+          <span aria-hidden className="mt-auto pt-5">
+            <span className="block h-0.5 w-10 rounded-full bg-highlight/40 transition-all duration-300 group-hover:w-16 group-hover:bg-highlight" />
+          </span>
+        </li>
+      ))}
+    </ul>
   );
 }
