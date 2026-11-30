@@ -29,6 +29,15 @@ export class RevalidateService implements OnApplicationBootstrap {
   /** After a deploy, pages pre-rendered from bundled content are refreshed from the database. */
   async onApplicationBootstrap() {
     if (this.env.NODE_ENV === "test") return;
+    // Without these the site is never told that anything changed, and an edit
+    // saved here does not appear until its cache expires on its own — hours
+    // later, with nothing in any log to say why. Worth one line at startup.
+    if (!this.env.WEB_REVALIDATE_URL || !this.env.REVALIDATE_SECRET) {
+      this.log.warn(
+        "WEB_REVALIDATE_URL and REVALIDATE_SECRET are not both set: edits will not appear on the site until its cache expires. Set both on this service, and REVALIDATE_SECRET to the same value on the website.",
+      );
+      return;
+    }
     await this.jobs
       .enqueue("web.revalidate", { tags: ["conferences", "news", "mentors", "partners", "publications", "events"] }, { dedupeKey: "revalidate:boot", runAt: new Date(Date.now() + 15_000), maxAttempts: 10 })
       .catch(() => undefined);

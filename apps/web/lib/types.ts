@@ -219,6 +219,8 @@ export interface Conference {
   keyDates: KeyDate[];
   externalUrl?: string;
   featured?: boolean;
+  /** Position in the home page slider, lowest first; absent means unplaced. */
+  spotlightOrder?: number;
   /** Poster or banner (uploaded, or still on the old site). */
   poster?: string;
 }

@@ -43,6 +43,8 @@ export const conferenceInput = z
     legacyCameraReadyPath: z.null().optional(),
     status,
     featured: z.boolean().default(false),
+    /** Position in the home page slider; null leaves it to the start date. */
+    spotlightOrder: z.coerce.number().int().min(1).max(99).nullable().default(null),
     tracks: z.array(z.object({ title: line(300), description: paragraphText(3000).nullable().optional(), scope: paragraphText(3000).nullable().optional(), chairs: z.array(line(300)).max(20).default([]) })).max(40).default([]),
     dates: z.array(z.object({ label: line(200), date: isoDate })).max(30).default([]),
     fees: z.array(z.object({ category: line(200), earlyAmount: money, regularAmount: money, onlineAmount: money, currency, overseasAmount: money, overseasCurrency: z.string().trim().toUpperCase().regex(/^[A-Z]{3}$/).nullable().optional(), note: paragraphText(1000).nullable().optional() })).max(30).default([]),

@@ -27,6 +27,7 @@ interface ConfRow {
   endDate: string | null;
   status: string;
   featured: boolean;
+  spotlightOrder: number | null;
   externalUrl: string | null;
 }
 
@@ -107,7 +108,7 @@ interface Form {
   /** Formatted HTML as loaded, reused for any text field left unchanged so its formatting survives a save. */
   socialLinks: { network: string; url: string }[];
   publication: string; venue: string; location: string; mode: string; startDate: string; endDate: string; externalUrl: string; submissionUrl: string;
-  status: string; featured: boolean;
+  status: string; featured: boolean; spotlightOrder: string;
   tracks: Track[]; dates: KeyDate[]; fees: Fee[]; committee: Committee[]; awards: Award[]; sponsorship: Sponsorship[];
   speakers: Picked[]; sponsors: Picked[];
   /** Poster/banner and call-for-papers PDF: uploaded media, or a file still on the old site. */
@@ -121,7 +122,7 @@ type RichField = "about" | "joinUs" | "paperSubmission" | "highlights" | "camera
 const EMPTY: Form = {
   slug: "", acronym: "", title: "", summary: "", objective: "", about: "", joinUs: "", paperSubmission: "",
   highlights: "", cameraReady: "", cameraReadyUrl: "", registrationNote: "", socialLinks: [], publication: "", venue: "", location: "", mode: "in-person",
-  startDate: "", endDate: "", externalUrl: "", submissionUrl: "", status: "draft", featured: false, tracks: [], dates: [], fees: [], committee: [], awards: [], sponsorship: [], speakers: [], sponsors: [], cover: NO_FILE, cfp: NO_FILE, cameraReadyFile: NO_FILE,
+  startDate: "", endDate: "", externalUrl: "", submissionUrl: "", status: "draft", featured: false, spotlightOrder: "", tracks: [], dates: [], fees: [], committee: [], awards: [], sponsorship: [], speakers: [], sponsors: [], cover: NO_FILE, cfp: NO_FILE, cameraReadyFile: NO_FILE,
 };
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -131,7 +132,7 @@ function fromApi(c: any): Form {
     slug: c.slug, acronym: c.acronym, title: c.title, summary: s(c.summary), objective: s(c.objective), about: s(c.about), joinUs: s(c.joinUs), paperSubmission: s(c.paperSubmission),
     highlights: s(c.highlights), cameraReady: s(c.cameraReady), cameraReadyUrl: s(c.cameraReadyUrl), registrationNote: s(c.registrationNote), socialLinks: c.socialLinks ?? [],
     publication: (c.publication ?? []).join("\n"), venue: s(c.venue), location: s(c.location), mode: c.mode, startDate: s(c.startDate), endDate: s(c.endDate), externalUrl: s(c.externalUrl), submissionUrl: s(c.submissionUrl),
-    status: c.status, featured: !!c.featured,
+    status: c.status, featured: !!c.featured, spotlightOrder: c.spotlightOrder == null ? "" : String(c.spotlightOrder),
     tracks: c.tracks.map((t: any) => ({ title: t.title, description: s(t.description), scope: s(t.scope), chairs: (t.chairs ?? []).join("\n") })),
     dates: c.dates.map((d: any) => ({ label: d.label, date: d.date })),
     fees: c.fees.map((f: any) => ({ category: f.category, earlyAmount: s(f.earlyAmount), regularAmount: s(f.regularAmount), onlineAmount: s(f.onlineAmount), currency: f.currency, overseasAmount: s(f.overseasAmount), overseasCurrency: s(f.overseasCurrency), note: s(f.note) })),
@@ -157,7 +158,7 @@ function toApi(f: Form) {
     about: rich("about"), joinUs: rich("joinUs"), paperSubmission: rich("paperSubmission"), highlights: rich("highlights"), cameraReady: rich("cameraReady"),
     cameraReadyUrl: orNull(f.cameraReadyUrl), registrationNote: f.registrationNote || null,
     publication: lines(f.publication), venue: orNull(f.venue), location: orNull(f.location), mode: f.mode, startDate: orNull(f.startDate), endDate: orNull(f.endDate),
-    externalUrl: orNull(f.externalUrl), submissionUrl: orNull(f.submissionUrl), status: f.status, featured: f.featured,
+    externalUrl: orNull(f.externalUrl), submissionUrl: orNull(f.submissionUrl), status: f.status, featured: f.featured, spotlightOrder: f.spotlightOrder.trim() === "" ? null : Number(f.spotlightOrder),
     tracks: f.tracks.map((t) => ({ title: t.title.trim(), description: orNull(t.description), scope: orNull(t.scope), chairs: lines(t.chairs) })),
     dates: f.dates.map((d) => ({ label: d.label.trim(), date: d.date })),
     fees: f.fees.map((x) => ({ category: x.category.trim(), earlyAmount: money(x.earlyAmount), regularAmount: money(x.regularAmount), onlineAmount: money(x.onlineAmount), currency: x.currency || "USD", overseasAmount: money(x.overseasAmount), overseasCurrency: orNull(x.overseasCurrency), note: orNull(x.note) })),
@@ -250,8 +251,18 @@ export function ConferenceEditor({ id }: { id: string }) {
             <TextInput id="externalUrl" label="External website (optional)" type="url" value={form.externalUrl} onChange={(v) => set({ externalUrl: v })} errors={errors} hint="Only when the conference has its own site; the listing then links there." />
             <Select id="status" label="Status" value={form.status} onChange={(v) => set({ status: v })} options={[["draft", "Draft (hidden)"], ["published", "Published"], ["archived", "Archived"]]} />
             <div className="flex items-end">
-              <Check id="featured" label="Feature on the homepage" checked={form.featured} onChange={(v) => set({ featured: v })} />
+              <Check id="featured" label="Show in the homepage slider" checked={form.featured} onChange={(v) => set({ featured: v })} />
             </div>
+            <TextInput
+              id="spotlightOrder"
+              label="Slider position"
+              type="number"
+              value={form.spotlightOrder}
+              onChange={(v) => set({ spotlightOrder: v })}
+              errors={errors}
+              placeholder="1"
+              hint="1 shows first, then 2, 3… Leave blank and it follows the ones that are numbered, soonest first."
+            />
           </FormGrid>
         </Panel>
 

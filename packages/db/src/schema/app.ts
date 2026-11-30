@@ -285,6 +285,12 @@ export const conferences = pgTable(
     legacyCameraReadyPath: text("legacy_camera_ready_path"),
     status: publishStatus("status").notNull().default("draft"),
     featured: boolean("featured").notNull().default(false),
+    /**
+     * Where this conference sits in the slider on the home page: 1 first, then
+     * 2, and so on. Null leaves it to its start date, behind everything the
+     * editors have placed by hand.
+     */
+    spotlightOrder: integer("spotlight_order"),
     publishedAt: ts("published_at"),
     legacyId: integer("legacy_id").unique(),
     createdBy: userRef("created_by"),

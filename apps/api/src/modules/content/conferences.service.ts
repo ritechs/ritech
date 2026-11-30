@@ -38,7 +38,7 @@ export class ConferencesService {
     const cond = where.length ? and(...where) : undefined;
     const [items, [{ total }]] = await Promise.all([
       this.db
-        .select({ id: c.id, slug: c.slug, acronym: c.acronym, title: c.title, location: c.location, mode: c.mode, startDate: c.startDate, endDate: c.endDate, externalUrl: c.externalUrl, status: c.status, featured: c.featured, updatedAt: c.updatedAt, coverKey: schema.media.storageKey, legacyCoverPath: c.legacyCoverPath })
+        .select({ id: c.id, slug: c.slug, acronym: c.acronym, title: c.title, location: c.location, mode: c.mode, startDate: c.startDate, endDate: c.endDate, externalUrl: c.externalUrl, status: c.status, featured: c.featured, spotlightOrder: c.spotlightOrder, updatedAt: c.updatedAt, coverKey: schema.media.storageKey, legacyCoverPath: c.legacyCoverPath })
         .from(c)
         .leftJoin(schema.media, eq(schema.media.id, c.coverId))
         .where(cond)

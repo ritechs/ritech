@@ -1,21 +1,23 @@
 import Image from "next/image";
 import Link from "next/link";
+import { ConferenceSlider } from "@/components/home/conference-slider";
 import { ConferenceSpotlight } from "@/components/home/conference-spotlight";
 import { Reveal } from "@/components/home/reveal";
 import { SectionHeading } from "@/components/home/section-heading";
 import { services } from "@/lib/data/services";
-import { getFeaturedConference } from "@/lib/server/content";
+import { getSpotlightConferences } from "@/lib/server/content";
 import { routes } from "@/lib/site";
 
 type Card = { href: string; title: string; text: string; image: string };
 
 /**
- * "Trending at RiTECHS": the featured conference in full — name, theme, dates,
- * a live countdown and its deadlines — followed by the other two things people
- * come here for, mentorship and publication support.
+ * "Trending at RiTECHS": the conferences the editors have put in the slider,
+ * each in full — name, theme, dates, a live countdown and its deadlines —
+ * followed by the other two things people come here for, mentorship and
+ * publication support.
  */
 export async function Trending() {
-  const conf = await getFeaturedConference();
+  const spotlights = await getSpotlightConferences();
   const mentorship = services.find((s) => s.id === "mentorship")!;
   const publication = services.find((s) => s.id === "publication")!;
   const cards: Card[] = [
@@ -27,9 +29,13 @@ export async function Trending() {
     <section aria-labelledby="trending-heading" className="bg-surface py-16 md:py-20 lg:py-24">
       <div className="container-site">
         <SectionHeading id="trending-heading" title="Trending at RiTECHS" />
-        {conf && (
+        {spotlights.length > 0 && (
           <Reveal className="mt-10">
-            <ConferenceSpotlight conf={conf} />
+            <ConferenceSlider>
+              {spotlights.map((conf) => (
+                <ConferenceSpotlight key={conf.slug} conf={conf} />
+              ))}
+            </ConferenceSlider>
           </Reveal>
         )}
         <ul className="mt-6 grid gap-6 md:grid-cols-2 lg:mt-8 lg:gap-8">

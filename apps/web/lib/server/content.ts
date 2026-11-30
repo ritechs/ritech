@@ -290,7 +290,7 @@ export async function getConferences(): Promise<Conference[]> {
   "use cache";
   cacheTag("conferences");
   cacheLife("hours");
-  const res = await load<{ items: { slug: string; acronym: string; title: string; location: string | null; mode: string; startDate: string | null; endDate: string | null; externalUrl: string | null; featured: boolean; coverUrl: string | null }[] }>(
+  const res = await load<{ items: { slug: string; acronym: string; title: string; location: string | null; mode: string; startDate: string | null; endDate: string | null; externalUrl: string | null; featured: boolean; spotlightOrder: number | null; coverUrl: string | null }[] }>(
     "/conferences?pageSize=100",
     { items: [] },
   );
@@ -308,6 +308,7 @@ export async function getConferences(): Promise<Conference[]> {
     keyDates: [],
     ...(c.externalUrl ? { externalUrl: c.externalUrl } : {}),
     featured: c.featured,
+    ...(c.spotlightOrder != null ? { spotlightOrder: c.spotlightOrder } : {}),
     ...(c.coverUrl ? { poster: c.coverUrl } : {}),
   }));
 }
@@ -342,19 +343,47 @@ const firstSentences = (html: string | undefined, max = 220) => {
 };
 
 /**
- * The homepage's featured conference: the one marked "featured" in the admin,
- * otherwise the next upcoming one. Null when there is none.
+ * The conferences in the home page slider, in the order the editors gave them.
+ *
+ * Marking a conference "featured" puts it in the slider; its spotlight order
+ * decides where. Anything featured without an order follows, soonest first, so
+ * a conference ticked in a hurry still appears. With nothing featured at all
+ * the next upcoming conference stands in, which is what the page did before
+ * there was a slider.
  */
-export async function getFeaturedConference(): Promise<AcademicEvent | null> {
+export async function getSpotlightConferences(limit = 6): Promise<AcademicEvent[]> {
   "use cache";
   cacheTag("conferences");
   cacheLife("hours");
   const today = new Date().toISOString().slice(0, 10);
-  const list = await getConferences();
-  const upcoming = list.filter((c) => !c.externalUrl && c.startDate && (c.endDate ?? c.startDate) >= today).sort((a, b) => a.startDate!.localeCompare(b.startDate!));
-  const pick = list.find((c) => c.featured && !c.externalUrl) ?? upcoming[0];
-  if (!pick) return null;
-  const c = await getConferencePage(pick.slug);
+  const list = (await getConferences()).filter((c) => !c.externalUrl);
+  const upcoming = list.filter((c) => c.startDate && (c.endDate ?? c.startDate) >= today).sort((a, b) => a.startDate!.localeCompare(b.startDate!));
+
+  const featured = list
+    .filter((c) => c.featured)
+    .sort((a, b) => {
+      const ao = a.spotlightOrder ?? Infinity;
+      const bo = b.spotlightOrder ?? Infinity;
+      if (ao !== bo) return ao - bo;
+      return (a.startDate ?? "9999").localeCompare(b.startDate ?? "9999");
+    });
+
+  const picks = (featured.length ? featured : upcoming.slice(0, 1)).slice(0, limit);
+  const built = await Promise.all(picks.map((p) => buildSpotlight(p.slug, today)));
+  return built.filter((e): e is AcademicEvent => e !== null);
+}
+
+/** The one conference the rest of the site still asks for by itself. */
+export async function getFeaturedConference(): Promise<AcademicEvent | null> {
+  const [first] = await getSpotlightConferences(1);
+  return first ?? null;
+}
+
+async function buildSpotlight(slug: string, today: string): Promise<AcademicEvent | null> {
+  "use cache";
+  cacheTag("conferences", `conference:${slug}`);
+  cacheLife("hours");
+  const c = await getConferencePage(slug);
   if (!c?.startDate) return null;
   const endsAt = c.endDate ?? c.startDate;
   const next = c.keyDates.find((k) => k.date >= today);
