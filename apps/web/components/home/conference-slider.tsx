@@ -31,7 +31,19 @@ export function ConferenceSlider({ children, label = "Featured conferences" }: {
     const track = trackRef.current;
     if (!track) return;
     const next = ((i % slides) + slides) % slides;
-    track.scrollTo({ left: next * track.clientWidth, behavior: "smooth" });
+    const left = next * track.clientWidth;
+    track.scrollTo({ left, behavior: "smooth" });
+    // Smooth scrolling is not always honoured — a background tab throttles the
+    // animation away, and some browsers and extensions suppress it outright.
+    // When it has not moved by now, go there without it: a slider that does
+    // not slide is worse than one that arrives abruptly.
+    window.setTimeout(() => {
+      if (Math.abs(track.scrollLeft - left) < 4) return;
+      const had = track.style.scrollBehavior;
+      track.style.scrollBehavior = "auto";
+      track.scrollLeft = left;
+      track.style.scrollBehavior = had;
+    }, 450);
   }, [slides]);
 
   // Which slide is actually in view — the reader may have swiped there.

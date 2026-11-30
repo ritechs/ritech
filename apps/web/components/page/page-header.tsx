@@ -56,9 +56,17 @@ export function PageHeader({
   if (backdrop) {
     return (
       <div className="relative isolate overflow-hidden bg-brand-deep text-white">
-        <LegacyImage path={backdrop} alt="" sizes="100vw" className="-z-20 scale-105 opacity-45 blur-[2px]" fallback={<span />} />
-        <div aria-hidden className="absolute inset-0 -z-10 bg-[linear-gradient(100deg,var(--brand-deep)_12%,color-mix(in_oklab,var(--brand-deep)_72%,transparent)_58%,color-mix(in_oklab,var(--brand-deep)_52%,transparent)_100%)]" />
-        <div className="container-site py-12 md:py-16">
+        <LegacyImage path={backdrop} alt="" sizes="100vw" className="-z-20 opacity-90" fallback={<span />} />
+        {/* The picture is left alone on the right, where there is nothing to
+            read, and covered where the words are: solid behind the title,
+            thinning across the middle, clear by the right-hand edge. A second
+            wash from the foot keeps the buttons safe on a tall poster. */}
+        <div
+          aria-hidden
+          className="absolute inset-0 -z-10 bg-[linear-gradient(95deg,var(--brand-deep)_0%,var(--brand-deep)_34%,color-mix(in_oklab,var(--brand-deep)_82%,transparent)_52%,color-mix(in_oklab,var(--brand-deep)_38%,transparent)_78%,color-mix(in_oklab,var(--brand-deep)_18%,transparent)_100%)]"
+        />
+        <div aria-hidden className="absolute inset-x-0 bottom-0 -z-10 h-28 bg-[linear-gradient(to_top,color-mix(in_oklab,var(--brand-deep)_70%,transparent),transparent)]" />
+        <div className="container-site py-14 md:py-20">
           <Breadcrumbs crumbs={crumbs} onDark />
           <h1 className="mt-4 max-w-4xl font-serif text-h2 font-normal [text-wrap:balance]">{title}</h1>
           {description && <p className="mt-3 max-w-2xl text-[1.0625rem] leading-relaxed text-white/80">{description}</p>}

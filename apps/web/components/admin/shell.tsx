@@ -248,8 +248,11 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   }, [router, path]);
 
   useEffect(() => {
-    const raf = requestAnimationFrame(() => void load());
-    return () => cancelAnimationFrame(raf);
+    // Not requestAnimationFrame: a tab opened in the background never gets a
+    // frame, so the check never ran and the dashboard sat on "Checking your
+    // access…" until the tab was looked at. There is nothing to paint first
+    // here — the request can go as soon as the effect does.
+    void load();
   }, [load]);
 
   if (state === "loading")

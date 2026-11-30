@@ -100,23 +100,6 @@ async function ConferencePageContent({ params }: { params: PageProps<"/conferenc
       <PageBody
         aside={
           <>
-            {d.coverUrl && (
-              <figure className="overflow-hidden rounded-lg border border-rule bg-paper">
-                <div className="relative aspect-[3/4]">
-                  <LegacyImage
-                    path={d.coverUrl}
-                    alt={`${c.acronym} conference poster`}
-                    sizes="(min-width: 1024px) 22rem, 100vw"
-                    fit="contain"
-                    fallback={
-                      <a href={d.coverUrl} target="_blank" rel="noopener noreferrer" className="absolute inset-0 flex items-center justify-center p-6 text-center font-medium text-brand hover:underline">
-                        View the {c.acronym} poster
-                      </a>
-                    }
-                  />
-                </div>
-              </figure>
-            )}
             {d.socialLinks.length > 0 && (
               <section className="rounded-lg border border-rule bg-surface p-6">
                 <h2 className="font-serif text-xl text-ink">Follow {c.acronym}</h2>
