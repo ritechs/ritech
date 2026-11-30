@@ -189,9 +189,16 @@ export type MentorLinkKind = "orcid" | "scholar" | "scopus" | "researchgate" | "
 
 export interface Speaker {
   name: string;
+  /** Their job title, e.g. "Professor of Cybersecurity". */
   role?: string;
   organisation?: string;
   photo?: string;
+  /**
+   * What they are to this conference: "keynote", "general-chair" and so on.
+   * Speakers and the organising committee are the same people records with
+   * different values here, which is why the page splits on it.
+   */
+  kind?: string;
 }
 
 export interface ConferenceTrack {

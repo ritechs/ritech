@@ -8,12 +8,12 @@ import { PageHeader } from "@/components/page/page-header";
 import { BulletList, ContactCard, PageBody, SectionTitle } from "@/components/page/content";
 import { RichContent, RichText } from "@/components/page/rich-text";
 import { ConferenceStatus, conferenceStatus } from "@/components/conferences/conference-card";
-import { ConferenceMoments, KeyDatesBand, SpeakerGrid, SponsorTicker } from "@/components/conferences/conference-bands";
+import { CommitteeSection, ConferenceMoments, isCommittee, KeyDatesBand, SpeakerGrid, SponsorTicker } from "@/components/conferences/conference-bands";
 import { LegacyImage } from "@/components/media/legacy-image";
 import { getConferencePage, getConferences, getGallery, type FeeRow } from "@/lib/server/content";
 import { routes } from "@/lib/site";
 import { getToday } from "@/lib/today";
-import { formatDateRange, initials, staticSlugs } from "@/lib/utils";
+import { cn, formatDateRange, initials, staticSlugs } from "@/lib/utils";
 
 export async function generateStaticParams() {
   return staticSlugs((await getConferences()).filter((c) => !c.externalUrl).map((c) => c.slug));
@@ -48,26 +48,34 @@ async function ConferencePageContent({ params }: { params: PageProps<"/conferenc
   const today = await getToday();
   const status = conferenceStatus(c, today);
   const d = c.details;
+  // The cover arrives on the detail payload as details.coverUrl; `poster` is
+  // only ever set by the listing. With neither, the header stays a light band,
+  // and the type over it has to stay dark — hence one flag, read twice.
+  const backdrop = d.coverUrl ?? c.poster ?? null;
+  // One list of people, two sections: a committee role puts someone under
+  // Organising Committee, anything else under Speakers.
+  const committee = c.speakers.filter(isCommittee);
+  const speakers = c.speakers.filter((s) => !isCommittee(s));
 
   return (
     <main id="main" className="flex-1">
       <PageHeader
         title={c.title}
-        backdrop={c.poster}
+        backdrop={backdrop}
         crumbs={[{ label: "Home", href: "/" }, { label: "Conference", href: routes.conferences }, { label: c.acronym }]}
       >
-        <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-[0.9375rem] text-white/85">
-          <span className="font-serif text-xl text-white" translate="no">{c.acronym}</span>
+        <div className={cn("mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-[0.9375rem]", backdrop ? "text-white/85" : "text-ink")}>
+          <span className={cn("font-serif text-xl", backdrop ? "text-white" : "text-brand")} translate="no">{c.acronym}</span>
           <ConferenceStatus status={status} />
           {c.startDate && (
             <span className="inline-flex items-center gap-2">
-              <CalendarDays className="size-4 text-highlight" aria-hidden />
+              <CalendarDays className={cn("size-4", backdrop ? "text-highlight" : "text-brand")} aria-hidden />
               {formatDateRange(c.startDate, c.endDate ?? c.startDate)}
             </span>
           )}
           {c.location && (
             <span className="inline-flex items-center gap-2">
-              <MapPin className="size-4 text-highlight" aria-hidden />
+              <MapPin className={cn("size-4", backdrop ? "text-highlight" : "text-brand")} aria-hidden />
               {c.location}
               {c.format === "Hybrid" && " (hybrid)"}
             </span>
@@ -80,7 +88,7 @@ async function ConferencePageContent({ params }: { params: PageProps<"/conferenc
           </div>
         )}
         {d.callForPapersUrl && (
-          <a href={d.callForPapersUrl} target="_blank" rel="noopener noreferrer" className="tap-target mt-5 inline-flex items-center gap-2 rounded-sm text-[0.9375rem] font-medium text-white hover:underline">
+          <a href={d.callForPapersUrl} target="_blank" rel="noopener noreferrer" className={cn("tap-target mt-5 inline-flex items-center gap-2 rounded-sm text-[0.9375rem] font-medium hover:underline", backdrop ? "text-white" : "text-brand")}>
             <Download className="size-4" aria-hidden /> Call for Papers (PDF)
           </a>
         )}
@@ -190,10 +198,10 @@ async function ConferencePageContent({ params }: { params: PageProps<"/conferenc
           </>
         )}
 
-        {c.speakers.length > 0 && (
+        {speakers.length > 0 && (
           <>
             <SectionTitle>Speakers</SectionTitle>
-            <SpeakerGrid speakers={c.speakers} />
+            <SpeakerGrid speakers={speakers} />
           </>
         )}
 
@@ -293,20 +301,11 @@ async function ConferencePageContent({ params }: { params: PageProps<"/conferenc
           </>
         )}
 
-        {d.committee.length > 0 && (
+        {(committee.length > 0 || d.committee.length > 0) && (
           <>
             <SectionTitle>Organising Committee</SectionTitle>
-            <div className="mt-6 space-y-6">
-              {d.committee.map((g) => (
-                <section key={g.role}>
-                  <h3 className="text-sm font-semibold text-brand">{g.role}</h3>
-                  <ul className="mt-2 grid gap-x-8 gap-y-1.5 text-[0.9375rem] text-ink/90 sm:grid-cols-2">
-                    {g.names.map((n) => (
-                      <li key={n}>{n}</li>
-                    ))}
-                  </ul>
-                </section>
-              ))}
+            <div className="mt-6">
+              <CommitteeSection people={committee} groups={d.committee} />
             </div>
           </>
         )}

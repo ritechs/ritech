@@ -184,3 +184,55 @@ export function SpeakerGrid({ speakers }: { speakers: Speaker[] }) {
     </ul>
   );
 }
+
+/**
+ * What a person is to this conference. Speakers and the organising committee
+ * are the same people records in the same list, told apart by this value, so
+ * one place has to say which is which — and what to call it on the page.
+ */
+export const COMMITTEE_ROLES: Record<string, string> = {
+  "general-chair": "General Chairs",
+  "programme-chair": "Programme Chairs",
+  "organising-chair": "Organising Chairs",
+  "technical-chair": "Technical Chairs",
+  "publication-chair": "Publication Chairs",
+  advisor: "Advisory Board",
+  committee: "Committee Members",
+};
+
+export const isCommittee = (s: Speaker) => !!s.kind && s.kind in COMMITTEE_ROLES;
+
+/**
+ * The organising committee, in the same portrait cards as the speakers and
+ * grouped by what each person chairs. Members who are only a typed name still
+ * appear, as a plain list under the cards: the directory is being filled in
+ * over time and nobody should vanish from the page while that happens.
+ */
+export function CommitteeSection({ people, groups }: { people: Speaker[]; groups: { role: string; names: string[] }[] }) {
+  const byRole = Object.keys(COMMITTEE_ROLES)
+    .map((kind) => ({ kind, label: COMMITTEE_ROLES[kind]!, members: people.filter((p) => p.kind === kind) }))
+    .filter((g) => g.members.length > 0);
+  const text = groups.filter((g) => g.names.length > 0);
+  if (byRole.length === 0 && text.length === 0) return null;
+
+  return (
+    <>
+      {byRole.map((g) => (
+        <div key={g.kind} className="mt-10 first:mt-0">
+          <h3 className="font-serif text-xl text-ink">{g.label}</h3>
+          <SpeakerGrid speakers={g.members} />
+        </div>
+      ))}
+      {text.map((g) => (
+        <div key={g.role} className="mt-10">
+          <h3 className="font-serif text-xl text-ink">{g.role}</h3>
+          <ul className="mt-3 grid gap-x-8 gap-y-1.5 text-[0.9375rem] text-muted-ink sm:grid-cols-2">
+            {g.names.map((n) => (
+              <li key={n}>{n}</li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </>
+  );
+}

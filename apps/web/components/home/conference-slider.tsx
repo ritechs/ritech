@@ -84,57 +84,68 @@ export function ConferenceSlider({ children, label = "Featured conferences" }: {
         if (e.key === "ArrowRight") (e.preventDefault(), goTo(index + 1));
       }}
     >
-      <div
-        ref={trackRef}
-        // The scrollbar is hidden, not the scrolling: the gesture still works.
-        className="flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain scroll-smooth [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden motion-reduce:scroll-auto"
-      >
-        {children.map((slide, i) => (
-          <div
-            key={i}
-            role="group"
-            aria-roledescription="slide"
-            aria-label={`${i + 1} of ${slides}`}
-            aria-hidden={i !== index}
-            className="w-full shrink-0 snap-start"
-          >
-            {slide}
-          </div>
-        ))}
+      {/* The arrows are positioned against the panel, not the whole component,
+          so they sit level with its middle rather than drifting towards the
+          dots below it. */}
+      <div className="relative">
+        <div
+          ref={trackRef}
+          // The scrollbar is hidden, not the scrolling: the gesture still works.
+          className="flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain scroll-smooth [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden motion-reduce:scroll-auto"
+        >
+          {children.map((slide, i) => (
+            <div
+              key={i}
+              role="group"
+              aria-roledescription="slide"
+              aria-label={`${i + 1} of ${slides}`}
+              aria-hidden={i !== index}
+              className="w-full shrink-0 snap-start"
+            >
+              {slide}
+            </div>
+          ))}
+        </div>
+
+        {/* On the panel's own edges, where the next slide is: below the panel
+            they read as page controls rather than as a way through the
+            conferences. They sit clear of the panel on a wide screen and
+            overlap its edges on a narrow one, where there is no margin. */}
+        <Arrow dir="left" onClick={() => goTo(index - 1)} className="left-1 sm:-left-3 lg:-left-5" />
+        <Arrow dir="right" onClick={() => goTo(index + 1)} className="right-1 sm:-right-3 lg:-right-5" />
       </div>
 
-      <div className="mt-5 flex items-center justify-center gap-4">
-        <Arrow dir="left" onClick={() => goTo(index - 1)} />
-        <ol className="flex items-center gap-2">
-          {children.map((_, i) => (
-            <li key={i}>
-              <button
-                type="button"
-                onClick={() => goTo(i)}
-                aria-label={`Go to conference ${i + 1}`}
-                aria-current={i === index ? "true" : undefined}
-                className={cn(
-                  "tap-target block h-2 rounded-full transition-all duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand",
-                  i === index ? "w-7 bg-highlight" : "w-2 bg-brand/25 hover:bg-brand/45",
-                )}
-              />
-            </li>
-          ))}
-        </ol>
-        <Arrow dir="right" onClick={() => goTo(index + 1)} />
-      </div>
+      <ol className="mt-5 flex items-center justify-center gap-2">
+        {children.map((_, i) => (
+          <li key={i}>
+            <button
+              type="button"
+              onClick={() => goTo(i)}
+              aria-label={`Go to conference ${i + 1}`}
+              aria-current={i === index ? "true" : undefined}
+              className={cn(
+                "tap-target block h-2 rounded-full transition-all duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand",
+                i === index ? "w-7 bg-highlight" : "w-2 bg-brand/25 hover:bg-brand/45",
+              )}
+            />
+          </li>
+        ))}
+      </ol>
     </section>
   );
 }
 
-function Arrow({ dir, onClick }: { dir: "left" | "right"; onClick: () => void }) {
+function Arrow({ dir, onClick, className }: { dir: "left" | "right"; onClick: () => void; className?: string }) {
   const Icon = dir === "left" ? ChevronLeft : ChevronRight;
   return (
     <button
       type="button"
       onClick={onClick}
       aria-label={dir === "left" ? "Previous conference" : "Next conference"}
-      className="inline-flex size-10 items-center justify-center rounded-full border border-rule bg-surface text-brand transition-colors hover:border-brand hover:bg-brand hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+      className={cn(
+        "absolute top-1/2 z-10 inline-flex size-10 -translate-y-1/2 items-center justify-center rounded-full border border-rule bg-surface text-brand shadow-[0_6px_18px_-8px_rgba(32,33,36,0.5)] transition-colors hover:border-brand hover:bg-brand hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand sm:size-11",
+        className,
+      )}
     >
       <Icon className="size-5" aria-hidden />
     </button>

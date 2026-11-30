@@ -110,19 +110,42 @@ interface Form {
   publication: string; venue: string; location: string; mode: string; startDate: string; endDate: string; externalUrl: string; submissionUrl: string;
   status: string; featured: boolean; spotlightOrder: string;
   tracks: Track[]; dates: KeyDate[]; fees: Fee[]; committee: Committee[]; awards: Award[]; sponsorship: Sponsorship[];
-  speakers: Picked[]; sponsors: Picked[];
+  speakers: Picked[]; committeePeople: Picked[]; sponsors: Picked[];
   /** Poster/banner and call-for-papers PDF: uploaded media, or a file still on the old site. */
   cover: FileState; cfp: FileState; cameraReadyFile: FileState;
 }
 interface FileState { id: string | null; url: string | null; legacy: boolean; changed: boolean }
 const NO_FILE: FileState = { id: null, url: null, legacy: false, changed: false };
 
+/**
+ * Speakers and the organising committee are the same people from the same
+ * directory, told apart by the role saved against the conference. The two
+ * pickers below are one list split on these values and joined again on save.
+ */
+const SPEAKER_TAGS = ["keynote", "speaker", "invited", "panelist", "chair"];
+const asPicked = (x: { id: string; name: string; designation?: string | null; organisation?: string | null; photoUrl?: string | null; role?: string | null }): Picked => ({
+  id: x.id,
+  name: x.name,
+  sub: [x.designation, x.organisation].filter(Boolean).join(", ") || null,
+  image: x.photoUrl ?? null,
+  tag: x.role ?? "keynote",
+});
+const COMMITTEE_TAGS: [string, string][] = [
+  ["general-chair", "General Chair"],
+  ["programme-chair", "Programme Chair"],
+  ["organising-chair", "Organising Chair"],
+  ["technical-chair", "Technical Chair"],
+  ["publication-chair", "Publication Chair"],
+  ["advisor", "Advisory Board"],
+  ["committee", "Committee Member"],
+];
+
 type RichField = "about" | "joinUs" | "paperSubmission" | "highlights" | "cameraReady";
 
 const EMPTY: Form = {
   slug: "", acronym: "", title: "", summary: "", objective: "", about: "", joinUs: "", paperSubmission: "",
   highlights: "", cameraReady: "", cameraReadyUrl: "", registrationNote: "", socialLinks: [], publication: "", venue: "", location: "", mode: "in-person",
-  startDate: "", endDate: "", externalUrl: "", submissionUrl: "", status: "draft", featured: false, spotlightOrder: "", tracks: [], dates: [], fees: [], committee: [], awards: [], sponsorship: [], speakers: [], sponsors: [], cover: NO_FILE, cfp: NO_FILE, cameraReadyFile: NO_FILE,
+  startDate: "", endDate: "", externalUrl: "", submissionUrl: "", status: "draft", featured: false, spotlightOrder: "", tracks: [], dates: [], fees: [], committee: [], awards: [], sponsorship: [], speakers: [], committeePeople: [], sponsors: [], cover: NO_FILE, cfp: NO_FILE, cameraReadyFile: NO_FILE,
 };
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -139,7 +162,8 @@ function fromApi(c: any): Form {
     committee: c.committee.map((g: any) => ({ role: g.role, members: (g.members ?? []).join("\n") })),
     awards: c.awards.map((a: any) => ({ title: a.title, prize: a.prize })),
     sponsorship: c.sponsorship.map((p: any) => ({ tier: p.tier, price: s(p.price), currency: p.currency, availability: s(p.availability), benefits: (p.benefits ?? []).join("\n") })),
-    speakers: c.speakers.map((x: any) => ({ id: x.id, name: x.name, sub: [x.designation, x.organisation].filter(Boolean).join(", ") || null, image: x.photoUrl, tag: x.role ?? "keynote" })),
+    speakers: c.speakers.filter((x: any) => SPEAKER_TAGS.includes(x.role ?? "keynote")).map(asPicked),
+    committeePeople: c.speakers.filter((x: any) => !SPEAKER_TAGS.includes(x.role ?? "keynote")).map(asPicked),
     sponsors: c.sponsors.map((x: any) => ({ id: x.id, name: x.name, image: x.logoUrl, tag: x.tier ?? "" })),
     cover: { id: c.coverId ?? null, url: c.coverUrl ?? null, legacy: !c.coverId && !!c.coverUrl, changed: false },
     cfp: { id: c.callForPapersId ?? null, url: c.callForPapersUrl ?? null, legacy: !c.callForPapersId && !!c.callForPapersUrl, changed: false },
@@ -165,7 +189,7 @@ function toApi(f: Form) {
     committee: f.committee.map((g) => ({ role: g.role.trim(), members: lines(g.members) })),
     awards: f.awards.map((a) => ({ title: a.title.trim(), prize: a.prize.trim() })),
     sponsorship: f.sponsorship.map((p) => ({ tier: p.tier.trim(), price: money(p.price) ?? "0", currency: p.currency || "USD", availability: orNull(p.availability), benefits: lines(p.benefits) })),
-    speakerIds: f.speakers.map((x) => ({ id: x.id, role: x.tag || "speaker" })),
+    speakerIds: [...f.speakers, ...f.committeePeople].map((x) => ({ id: x.id, role: x.tag || "speaker" })),
     sponsorIds: f.sponsors.map((x) => ({ id: x.id, tier: x.tag?.trim() || null })),
     socialLinks: f.socialLinks.filter((l) => l.url.trim()).map((l) => ({ network: l.network, url: l.url.trim() })),
     // Files: send only what changed. Removing a file that came from the old site clears its old path.
@@ -356,6 +380,16 @@ export function ConferenceEditor({ id }: { id: string }) {
               onChange={(speakers) => set({ speakers })}
               tagLabel="Role"
               tagOptions={[["keynote", "Keynote"], ["speaker", "Speaker"], ["invited", "Invited talk"], ["panelist", "Panellist"], ["chair", "Session chair"]]}
+              manageHref="/admin/speakers"
+            />
+            <EntityPicker
+              label="Organising committee"
+              noun="person"
+              source={SPEAKERS}
+              value={form.committeePeople}
+              onChange={(committeePeople) => set({ committeePeople })}
+              tagLabel="Committee role"
+              tagOptions={COMMITTEE_TAGS}
               manageHref="/admin/speakers"
             />
             <EntityPicker

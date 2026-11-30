@@ -240,7 +240,7 @@ const has = (v: unknown) => (v ? v : undefined);
 function fromApiConference(c: any): ConferencePage {
   // The registration note is rich text; fee notes are plain. Both become HTML for RichContent.
   const notes = [c.registrationNote, ...(c.fees ?? []).map((f: any) => f.note)].filter(Boolean).map((n: string) => (isRichHtml(n) ? n : textToRichHtml(n)));
-  const speakers = (c.speakers ?? []).map((s: any) => ({ name: s.name, ...(s.designation ? { role: s.designation } : {}), ...(s.organisation ? { organisation: s.organisation } : {}), ...(s.photoUrl ? { photo: s.photoUrl } : {}) }));
+  const speakers = (c.speakers ?? []).map((s: any) => ({ name: s.name, ...(s.designation ? { role: s.designation } : {}), ...(s.organisation ? { organisation: s.organisation } : {}), ...(s.photoUrl ? { photo: s.photoUrl } : {}), ...(s.role ? { kind: s.role } : {}) }));
   const details: ConferenceDetails = {
     fees: (c.fees ?? []).map((f: any) => {
       const row: FeeRow = { category: f.category };
