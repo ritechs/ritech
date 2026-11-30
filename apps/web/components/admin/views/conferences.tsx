@@ -98,7 +98,13 @@ export function ConferencesView() {
 interface Track { title: string; description: string; scope: string; chairs: string }
 interface KeyDate { label: string; date: string }
 interface Fee { category: string; earlyAmount: string; regularAmount: string; onlineAmount: string; currency: string; overseasAmount: string; overseasCurrency: string; note: string }
-interface Committee { role: string; members: string }
+/**
+ * One role, and the people in it. A member is a line of text — the way these
+ * have always been written — with an optional portrait beside it, so names
+ * imported from the old site need no re-typing to gain a photograph.
+ */
+interface CommitteeMember { name: string; photoId: string | null; photoUrl: string | null }
+interface Committee { role: string; members: CommitteeMember[] }
 interface Award { title: string; prize: string }
 interface Sponsorship { tier: string; price: string; currency: string; availability: string; benefits: string }
 
@@ -159,7 +165,10 @@ function fromApi(c: any): Form {
     tracks: c.tracks.map((t: any) => ({ title: t.title, description: s(t.description), scope: s(t.scope), chairs: (t.chairs ?? []).join("\n") })),
     dates: c.dates.map((d: any) => ({ label: d.label, date: d.date })),
     fees: c.fees.map((f: any) => ({ category: f.category, earlyAmount: s(f.earlyAmount), regularAmount: s(f.regularAmount), onlineAmount: s(f.onlineAmount), currency: f.currency, overseasAmount: s(f.overseasAmount), overseasCurrency: s(f.overseasCurrency), note: s(f.note) })),
-    committee: c.committee.map((g: any) => ({ role: g.role, members: (g.members ?? []).join("\n") })),
+    committee: c.committee.map((g: any) => ({
+      role: g.role,
+      members: (g.members ?? []).map((name: string, i: number) => ({ name, photoId: g.memberPhotos?.[i] || null, photoUrl: g.memberPhotoUrls?.[i] ?? null })),
+    })),
     awards: c.awards.map((a: any) => ({ title: a.title, prize: a.prize })),
     sponsorship: c.sponsorship.map((p: any) => ({ tier: p.tier, price: s(p.price), currency: p.currency, availability: s(p.availability), benefits: (p.benefits ?? []).join("\n") })),
     speakers: c.speakers.filter((x: any) => SPEAKER_TAGS.includes(x.role ?? "keynote")).map(asPicked),
@@ -186,7 +195,10 @@ function toApi(f: Form) {
     tracks: f.tracks.map((t) => ({ title: t.title.trim(), description: orNull(t.description), scope: orNull(t.scope), chairs: lines(t.chairs) })),
     dates: f.dates.map((d) => ({ label: d.label.trim(), date: d.date })),
     fees: f.fees.map((x) => ({ category: x.category.trim(), earlyAmount: money(x.earlyAmount), regularAmount: money(x.regularAmount), onlineAmount: money(x.onlineAmount), currency: x.currency || "USD", overseasAmount: money(x.overseasAmount), overseasCurrency: orNull(x.overseasCurrency), note: orNull(x.note) })),
-    committee: f.committee.map((g) => ({ role: g.role.trim(), members: lines(g.members) })),
+    committee: f.committee.map((g) => {
+      const members = g.members.filter((m) => m.name.trim());
+      return { role: g.role.trim(), members: members.map((m) => m.name.trim()), memberPhotos: members.map((m) => m.photoId ?? "") };
+    }),
     awards: f.awards.map((a) => ({ title: a.title.trim(), prize: a.prize.trim() })),
     sponsorship: f.sponsorship.map((p) => ({ tier: p.tier.trim(), price: money(p.price) ?? "0", currency: p.currency || "USD", availability: orNull(p.availability), benefits: lines(p.benefits) })),
     speakerIds: [...f.speakers, ...f.committeePeople].map((x) => ({ id: x.id, role: x.tag || "speaker" })),
@@ -341,11 +353,41 @@ export function ConferenceEditor({ id }: { id: string }) {
         </Panel>
 
         <Panel>
-          <Repeater title="Organising Committee" addLabel="Add Role" items={form.committee} onChange={(committee) => set({ committee })} blank={() => ({ role: "", members: "" })} render={(g, up, i) => (
-            <FormGrid>
+          <Repeater title="Organising Committee" addLabel="Add Role" items={form.committee} onChange={(committee) => set({ committee })} blank={() => ({ role: "", members: [{ name: "", photoId: null, photoUrl: null }] })} render={(g, up, i) => (
+            <div className="space-y-4">
               <TextInput id={`committee.${i}.role`} label="Role" value={g.role} onChange={(v) => up({ role: v })} errors={errors} placeholder="e.g. General Chairs…" />
-              <TextArea id={`committee.${i}.members`} label="People" value={g.members} onChange={(v) => up({ members: v })} hint="One per line, e.g. “Prof A, University of Leeds”." rows={4} />
-            </FormGrid>
+              <div className="space-y-3">
+                {g.members.map((m, j) => (
+                  <div key={j} className="grid gap-3 rounded-md border border-rule bg-surface p-3 sm:grid-cols-[1fr_11rem]">
+                    <TextInput
+                      id={`committee.${i}.members.${j}`}
+                      label={`Person ${j + 1}`}
+                      value={m.name}
+                      onChange={(v) => up({ members: g.members.map((x, k) => (k === j ? { ...x, name: v } : x)) })}
+                      errors={errors}
+                      placeholder="Prof A, University of Leeds"
+                    />
+                    <div className="flex flex-col gap-2">
+                      <ImageField
+                        label="Photo"
+                        purpose="avatar"
+                        url={m.photoUrl}
+                        name={m.name}
+                        onChange={(v) => up({ members: g.members.map((x, k) => (k === j ? { ...x, photoId: v.id, photoUrl: v.url } : x)) })}
+                      />
+                      {g.members.length > 1 && (
+                        <Button type="button" variant="ghost" size="sm" onClick={() => up({ members: g.members.filter((_, k) => k !== j) })}>
+                          Remove
+                        </Button>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+              <Button type="button" variant="outline" size="sm" onClick={() => up({ members: [...g.members, { name: "", photoId: null, photoUrl: null }] })}>
+                <Plus className="size-4" aria-hidden /> Add person
+              </Button>
+            </div>
           )} />
         </Panel>
 

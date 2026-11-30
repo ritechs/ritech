@@ -1,7 +1,7 @@
 import { Inject, Injectable } from "@nestjs/common";
 import { schema, type Database } from "@ritechs/db";
 import type { eventRegistrationSchema } from "@ritechs/shared";
-import { and, asc, count, desc, eq, ilike, or, sql, type SQL } from "drizzle-orm";
+import { and, asc, count, desc, eq, ilike, inArray, or, sql, type SQL } from "drizzle-orm";
 import type { z } from "zod";
 import { ENV, type Env } from "../../config/env.js";
 import { conflict, notFound } from "../../common/errors.js";
@@ -69,8 +69,14 @@ export class ConferencesService {
     if (!row) throw notFound("Conference");
     const { cover, speakers, sponsors, createdBy: _cb, legacyId: _l, legacyCoverPath, legacyCallForPapersPath, legacyCameraReadyPath, ...rest } = row;
     const cfp = rest.callForPapersId ? await this.db.query.media.findFirst({ where: eq(schema.media.id, rest.callForPapersId) }) : null;
+    // Committee portraits are stored as media ids beside the names; one query
+    // turns the lot into URLs rather than one per member.
+    const photoIds = [...new Set(rest.committee.flatMap((g) => g.memberPhotos).filter(Boolean))];
+    const photos = photoIds.length ? await this.db.select({ id: schema.media.id, key: schema.media.storageKey }).from(schema.media).where(inArray(schema.media.id, photoIds)) : [];
+    const photoUrl = new Map(photos.map((m) => [m.id, this.storage.urlOf(m.key, null)]));
     return {
       ...rest,
+      committee: rest.committee.map((g) => ({ ...g, memberPhotoUrls: g.members.map((_, i) => photoUrl.get(g.memberPhotos[i] ?? "") ?? null) })),
       coverUrl: this.storage.urlOf(cover?.storageKey, legacyCoverPath),
       callForPapersUrl: this.storage.urlOf(cfp?.storageKey, legacyCallForPapersPath),
       cameraReadyFileUrl: legacyCameraReadyPath ? this.storage.legacyUrl(legacyCameraReadyPath) : null,

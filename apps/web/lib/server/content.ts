@@ -253,7 +253,7 @@ function fromApiConference(c: any): ConferencePage {
     }),
     awards: (c.awards ?? []).map((a: any) => ({ title: a.title, prize: a.prize })),
     sponsorship: (c.sponsorship ?? []).map((p: any) => ({ tier: p.tier, price: amount(p.price, p.currency) ?? "", availability: p.availability ?? "", highlights: p.benefits ?? [] })),
-    committee: (c.committee ?? []).map((g: any) => ({ role: g.role, names: g.members ?? [] })),
+    committee: (c.committee ?? []).map((g: any) => ({ role: g.role, names: g.members ?? [], photos: g.memberPhotoUrls ?? [] })),
     sponsors: (c.sponsors ?? []).map((s: any) => ({ name: s.name, ...(s.website ? { website: s.website } : {}), ...(s.logoUrl ? { logo: s.logoUrl } : {}) })),
     socialLinks: c.socialLinks ?? [],
   };

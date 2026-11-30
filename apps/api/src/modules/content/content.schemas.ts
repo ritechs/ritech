@@ -48,7 +48,17 @@ export const conferenceInput = z
     tracks: z.array(z.object({ title: line(300), description: paragraphText(3000).nullable().optional(), scope: paragraphText(3000).nullable().optional(), chairs: z.array(line(300)).max(20).default([]) })).max(40).default([]),
     dates: z.array(z.object({ label: line(200), date: isoDate })).max(30).default([]),
     fees: z.array(z.object({ category: line(200), earlyAmount: money, regularAmount: money, onlineAmount: money, currency, overseasAmount: money, overseasCurrency: z.string().trim().toUpperCase().regex(/^[A-Z]{3}$/).nullable().optional(), note: paragraphText(1000).nullable().optional() })).max(30).default([]),
-    committee: z.array(z.object({ role: line(200), members: z.array(line(300)).max(200) })).max(40).default([]),
+    committee: z
+      .array(
+        z.object({
+          role: line(200),
+          members: z.array(line(300)).max(200),
+          /** One per member, in the same order: a media id, or "" for none. */
+          memberPhotos: z.array(z.string().trim().max(64)).max(200).default([]),
+        }),
+      )
+      .max(40)
+      .default([]),
     awards: z.array(z.object({ title: line(200), prize: line(60) })).max(20).default([]),
     sponsorship: z.array(z.object({ tier: line(120), price: money.transform((v) => v ?? "0"), currency, availability: line(200).nullable().optional(), benefits: z.array(line(400)).max(30).default([]) })).max(20).default([]),
     speakerIds: z.array(z.object({ id: z.uuid(), role: line(60).default("speaker") })).max(100).default([]),

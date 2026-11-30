@@ -362,6 +362,13 @@ export const conferenceCommittee = pgTable(
     position: position(),
     role: text("role").notNull(),
     members: text("members").array().notNull().default(sql`'{}'::text[]`),
+    /**
+     * A portrait for each member, by position in `members`: the id of a row in
+     * `media`, or an empty string where that member has no photograph. Kept
+     * alongside rather than inside `members` so the names that came from the
+     * old site are untouched.
+     */
+    memberPhotos: text("member_photos").array().notNull().default(sql`'{}'::text[]`),
   },
   (t) => [index("conference_committee_conf_idx").on(t.conferenceId, t.position)],
 );

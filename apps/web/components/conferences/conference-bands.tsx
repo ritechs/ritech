@@ -203,34 +203,52 @@ export const COMMITTEE_ROLES: Record<string, string> = {
 export const isCommittee = (s: Speaker) => !!s.kind && s.kind in COMMITTEE_ROLES;
 
 /**
- * The organising committee, in the same portrait cards as the speakers and
- * grouped by what each person chairs. Members who are only a typed name still
- * appear, as a plain list under the cards: the directory is being filled in
- * over time and nobody should vanish from the page while that happens.
+ * A committee member typed as one line, e.g.
+ *   "Prof Dr Selim Ahmed, Dean, World University Bangladesh"
+ * The name runs to the first comma and the rest is where they are from, which
+ * is how these lines have been written since the old site. A line with no
+ * comma is all name.
  */
-export function CommitteeSection({ people, groups }: { people: Speaker[]; groups: { role: string; names: string[] }[] }) {
-  const byRole = Object.keys(COMMITTEE_ROLES)
-    .map((kind) => ({ kind, label: COMMITTEE_ROLES[kind]!, members: people.filter((p) => p.kind === kind) }))
-    .filter((g) => g.members.length > 0);
-  const text = groups.filter((g) => g.names.length > 0);
-  if (byRole.length === 0 && text.length === 0) return null;
+function splitMember(line: string): { name: string; where?: string } {
+  const at = line.indexOf(",");
+  if (at === -1) return { name: line.trim() };
+  const where = line.slice(at + 1).trim();
+  return { name: line.slice(0, at).trim(), ...(where ? { where } : {}) };
+}
+
+/**
+ * The organising committee, in the same cards as the speakers.
+ *
+ * Members come from two places and are shown as one: people picked from the
+ * speakers directory, and the names typed against each role with an optional
+ * portrait beside them. Either way a member without a photograph keeps the
+ * card and shows their initials, so the rows stay even.
+ */
+export function CommitteeSection({ people, groups }: { people: Speaker[]; groups: { role: string; names: string[]; photos?: (string | null)[] }[] }) {
+  const sections = [
+    ...Object.keys(COMMITTEE_ROLES)
+      .map((kind) => ({ key: kind, label: COMMITTEE_ROLES[kind]!, members: people.filter((p) => p.kind === kind) }))
+      .filter((g) => g.members.length > 0),
+    ...groups
+      .filter((g) => g.names.length > 0)
+      .map((g) => ({
+        key: `text:${g.role}`,
+        label: g.role,
+        members: g.names.map((line, i) => {
+          const { name, where } = splitMember(line);
+          const photo = g.photos?.[i];
+          return { name, ...(where ? { organisation: where } : {}), ...(photo ? { photo } : {}) } satisfies Speaker;
+        }),
+      })),
+  ];
+  if (sections.length === 0) return null;
 
   return (
     <>
-      {byRole.map((g) => (
-        <div key={g.kind} className="mt-10 first:mt-0">
+      {sections.map((g) => (
+        <div key={g.key} className="mt-10 first:mt-0">
           <h3 className="font-serif text-xl text-ink">{g.label}</h3>
           <SpeakerGrid speakers={g.members} />
-        </div>
-      ))}
-      {text.map((g) => (
-        <div key={g.role} className="mt-10">
-          <h3 className="font-serif text-xl text-ink">{g.role}</h3>
-          <ul className="mt-3 grid gap-x-8 gap-y-1.5 text-[0.9375rem] text-muted-ink sm:grid-cols-2">
-            {g.names.map((n) => (
-              <li key={n}>{n}</li>
-            ))}
-          </ul>
         </div>
       ))}
     </>
