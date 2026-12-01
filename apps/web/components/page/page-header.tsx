@@ -1,6 +1,7 @@
 import Link from "next/link";
-import { ChevronRight } from "lucide-react";
+import { ChevronRight, Expand } from "lucide-react";
 import { LegacyImage } from "@/components/media/legacy-image";
+import { legacyAsset } from "@/lib/assets";
 import { cn } from "@/lib/utils";
 
 /**
@@ -29,17 +30,7 @@ function Breadcrumbs({ crumbs, onDark }: { crumbs: { label: string; href?: strin
   );
 }
 
-/**
- * Header band for inner pages: breadcrumb, title and optional description.
- *
- * A page's title block. Given a `backdrop` it becomes a dark banner over that
- * photograph instead of the usual light band.
- *
- * The photograph is darkened hard and blurred a little, which is not a mood: a
- * header has to stay readable over whatever picture a conference happens to
- * have, and those range from wide room shots to posters full of text. Dimming
- * the picture is what makes the type safe on any of them.
- */
+/** Inner page heading with an optional full-size conference cover. */
 export function PageHeader({
   title,
   description,
@@ -55,22 +46,22 @@ export function PageHeader({
 }) {
   if (backdrop) {
     return (
-      <div className="relative isolate overflow-hidden bg-brand-deep text-white">
-        <LegacyImage path={backdrop} alt="" sizes="100vw" className="-z-20 opacity-90" fallback={<span />} />
-        {/* The picture is left alone on the right, where there is nothing to
-            read, and covered where the words are: solid behind the title,
-            thinning across the middle, clear by the right-hand edge. A second
-            wash from the foot keeps the buttons safe on a tall poster. */}
-        <div
-          aria-hidden
-          className="absolute inset-0 -z-10 bg-[linear-gradient(95deg,var(--brand-deep)_0%,var(--brand-deep)_34%,color-mix(in_oklab,var(--brand-deep)_82%,transparent)_52%,color-mix(in_oklab,var(--brand-deep)_38%,transparent)_78%,color-mix(in_oklab,var(--brand-deep)_18%,transparent)_100%)]"
-        />
-        <div aria-hidden className="absolute inset-x-0 bottom-0 -z-10 h-28 bg-[linear-gradient(to_top,color-mix(in_oklab,var(--brand-deep)_70%,transparent),transparent)]" />
-        <div className="container-site py-14 md:py-20">
-          <Breadcrumbs crumbs={crumbs} onDark />
-          <h1 className="mt-4 max-w-4xl font-serif text-h2 font-normal [text-wrap:balance]">{title}</h1>
-          {description && <p className="mt-3 max-w-2xl text-[1.0625rem] leading-relaxed text-white/80">{description}</p>}
-          {children}
+      <div className="bg-brand-deep text-white">
+        <div className="container-site grid items-center gap-8 py-10 md:py-14 lg:grid-cols-2 lg:gap-12">
+          <div className="min-w-0">
+            <Breadcrumbs crumbs={crumbs} onDark />
+            <h1 className="mt-4 font-serif text-h2 font-normal [text-wrap:balance]">{title}</h1>
+            {description && <p className="mt-3 max-w-2xl text-[1.0625rem] leading-relaxed text-white/80">{description}</p>}
+            {children}
+          </div>
+          <a href={legacyAsset(backdrop)} target="_blank" rel="noopener noreferrer" className="group block min-w-0 rounded-lg focus-visible:ring-2 focus-visible:ring-highlight">
+            <span className="relative block aspect-video overflow-hidden rounded-lg">
+              <LegacyImage path={backdrop} alt={`Conference cover for ${title}`} fit="contain" sizes="(min-width: 1280px) 576px, (min-width: 1024px) 46vw, 100vw" fallback={<span />} />
+            </span>
+            <span className="flex min-h-11 items-center justify-end gap-2 text-sm text-white/85 group-hover:underline">
+              <Expand className="size-4" aria-hidden /> View full-size image<span className="sr-only"> (opens in a new tab)</span>
+            </span>
+          </a>
         </div>
       </div>
     );

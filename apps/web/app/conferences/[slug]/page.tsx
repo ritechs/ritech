@@ -1,3 +1,4 @@
+import { conferenceSections } from "@/lib/content/conference-sections";
 import { isRichHtml, richExcerpt, richToPlainText, textToRichHtml } from "@ritechs/shared";
 import type { Metadata } from "next";
 import { Suspense } from "react";
@@ -48,10 +49,16 @@ async function ConferencePageContent({ params }: { params: PageProps<"/conferenc
   const today = await getToday();
   const status = conferenceStatus(c, today);
   const d = c.details;
+  const sections = conferenceSections(d.submissionHtml);
   // The cover arrives on the detail payload as details.coverUrl; `poster` is
   // only ever set by the listing. With neither, the header stays a light band,
   // and the type over it has to stay dark — hence one flag, read twice.
-  const backdrop = d.coverUrl ?? c.poster ?? null;
+  const cover = d.coverUrl ?? c.poster ?? null;
+  // The imported thumbnail has a matching full-resolution original in our archive.
+  // A new upload gets its own URL and automatically takes precedence.
+  const backdrop = c.slug === "DTISB-2027" && cover?.endsWith("/520d824a-555e-4458-af4c-25e643247254.webp")
+    ? "/images/dtisb-2027-cover.png"
+    : cover;
   // One list of people, two sections: a committee role puts someone under
   // Organising Committee, anything else under Speakers.
   const committee = c.speakers.filter(isCommittee);
@@ -83,7 +90,7 @@ async function ConferencePageContent({ params }: { params: PageProps<"/conferenc
         </div>
         {status === "upcoming" && (
           <div className="mt-7 flex flex-col gap-3 sm:flex-row">
-            {d.submissionHtml && <Button asChild variant="highlight"><a href="#submission">Paper Submission Guide</a></Button>}
+            {sections.submission && <Button asChild variant="highlight"><a href="#submission">Paper Submission Guide</a></Button>}
             {c.submissionUrl && <Button asChild variant="highlight"><a href={c.submissionUrl} target="_blank" rel="noopener noreferrer">Submit a Paper</a></Button>}
           </div>
         )}
@@ -99,23 +106,7 @@ async function ConferencePageContent({ params }: { params: PageProps<"/conferenc
 
       <div className="container-site py-12 md:py-16">
         <div className="flex flex-col lg:flow-root">
-          <aside className="order-last mt-8 space-y-6 lg:float-right lg:mt-0 lg:mb-8 lg:ml-12 lg:w-[30%]">
-            {d.socialLinks.length > 0 && (
-              <section className="rounded-lg border border-rule bg-surface p-6">
-                <h2 className="font-serif text-xl text-ink">Follow {c.acronym}</h2>
-                <ul className="mt-3 space-y-1">
-                  {d.socialLinks.map((l) => (
-                    <li key={l.url}>
-                      <a href={l.url} target="_blank" rel="noopener noreferrer" className="tap-target inline-flex items-center gap-2 rounded-sm text-[0.9375rem] font-medium text-brand hover:underline">
-                        {SOCIAL_LABEL[l.network] ?? "Link"} <ExternalLink className="size-3.5" aria-hidden />
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            )}
-            <ContactCard heading="Questions about this conference?" />
-          </aside>
+
           {d.highlightsHtml && (
             <div className="mb-8 flow-root rounded-lg border border-rule bg-paper p-6 md:p-8">
               <RichText html={d.highlightsHtml} className="max-w-none md:text-lg" />
@@ -194,7 +185,7 @@ async function ConferencePageContent({ params }: { params: PageProps<"/conferenc
           </>
         )}
 
-        {d.submissionHtml && (
+        {sections.submission && (
           <section aria-labelledby="submission" className="mt-14 overflow-hidden rounded-lg border border-rule">
             <header className="flex flex-wrap items-center justify-between gap-4 border-b border-rule bg-paper px-5 py-6 sm:px-8">
               <SectionTitle id="submission" className="mt-0 scroll-mt-28">Paper Submission</SectionTitle>
@@ -202,7 +193,7 @@ async function ConferencePageContent({ params }: { params: PageProps<"/conferenc
                 <Button asChild><a href={c.submissionUrl} target="_blank" rel="noopener noreferrer">Submit a Paper <ExternalLink aria-hidden /></a></Button>
               )}
             </header>
-            <RichText html={d.submissionHtml} className="conference-submission max-w-none px-5 py-6 sm:p-8" />
+            <RichText html={sections.submission} className="conference-submission max-w-none px-5 py-6 sm:p-8" />
           </section>
         )}
 
@@ -255,9 +246,10 @@ async function ConferencePageContent({ params }: { params: PageProps<"/conferenc
           </>
         )}
 
-        {d.awards.length > 0 && (
+        {(d.awards.length > 0 || sections.awardsHtml.trim()) && (
           <>
             <SectionTitle>Best Paper Awards</SectionTitle>
+            {sections.awardsHtml.trim() && <RichText html={sections.awardsHtml} className="mt-6 max-w-none overflow-x-auto [&_table]:w-full [&_td]:border-b [&_td]:border-rule [&_td]:p-3 [&_tr:first-child]:bg-paper [&_tr:first-child]:font-medium" />}
             <ul className="mt-6 grid gap-3 sm:grid-cols-2">
               {d.awards.map((a) => (
                 <li key={a.title} className="flex items-center justify-between gap-4 rounded-lg border border-rule bg-surface p-4">
@@ -269,12 +261,26 @@ async function ConferencePageContent({ params }: { params: PageProps<"/conferenc
           </>
         )}
 
-        {d.sponsorship.length > 0 && (
-          <>
-            <SectionTitle>Sponsorship</SectionTitle>
-            <p className="mt-3 text-[1rem] text-muted-ink">Sponsors build international visibility and connect with academics, researchers, entrepreneurs and business leaders.</p>
-            <div className="mt-6 grid gap-4 md:grid-cols-2">
-              {d.sponsorship.map((t) => (
+        {(sections.packages.length > 0 || d.sponsorship.length > 0) && (
+          <section aria-labelledby="sponsorship" className="mt-14 overflow-hidden rounded-lg border border-rule bg-paper">
+            <header className="bg-brand-deep px-5 py-7 text-white sm:px-8">
+              <h2 id="sponsorship" className="font-serif text-h3">Sponsorship</h2>
+              {sections.invitation && <p className="mt-2 text-white/85">{sections.invitation}</p>}
+            </header>
+            <div className="grid items-start gap-4 p-5 sm:p-8 md:grid-cols-2">
+              {sections.packages.map((tier) => (
+                <details key={tier.tier} className="group rounded-lg border border-rule bg-surface open:border-rule-strong">
+                  <summary className="flex cursor-pointer list-none items-center justify-between gap-3 rounded-lg p-5 hover:bg-brand-wash [&::-webkit-details-marker]:hidden">
+                    <span className="min-w-0">
+                      <span className="block font-serif text-xl text-ink">{tier.tier}</span>
+                      <span className="mt-1 block font-medium text-brand numerals-tabular">{tier.price}</span>
+                    </span>
+                    <span aria-hidden className="text-2xl text-brand group-open:rotate-45">+</span>
+                  </summary>
+                  <RichText html={tier.html} className="max-w-none border-t border-rule p-5 text-base" />
+                </details>
+              ))}
+              {d.sponsorship.filter((t) => !sections.packages.some((entry) => norm(entry.tier) === norm(t.tier))).map((t) => (
                 <section key={t.tier} className="rounded-lg border border-rule bg-surface p-6">
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
                     <h3 className="font-serif text-xl text-ink">{t.tier}</h3>
@@ -285,7 +291,13 @@ async function ConferencePageContent({ params }: { params: PageProps<"/conferenc
                 </section>
               ))}
             </div>
-          </>
+            {sections.whyTitle && (
+              <div className="border-t border-rule bg-surface p-5 sm:p-8">
+                <h3 className="font-serif text-2xl">{sections.whyTitle}</h3>
+                <RichText html={sections.whyHtml} className="mt-4 max-w-none [&>ul]:md:columns-2 [&_li]:break-inside-avoid" />
+              </div>
+            )}
+          </section>
         )}
 
         {(committee.length > 0 || d.committee.length > 0) && (
@@ -299,6 +311,23 @@ async function ConferencePageContent({ params }: { params: PageProps<"/conferenc
       </div>
 
       <ConferenceMoments albums={await getGallery()} />
+      <div className="container-site space-y-6 pb-12 md:pb-16">
+        {d.socialLinks.length > 0 && (
+            <section className="rounded-lg border border-rule bg-surface p-6">
+              <h2 className="font-serif text-xl text-ink">Follow {c.acronym}</h2>
+              <ul className="mt-3 space-y-1">
+                {d.socialLinks.map((l) => (
+                  <li key={l.url}>
+                    <a href={l.url} target="_blank" rel="noopener noreferrer" className="tap-target inline-flex items-center gap-2 rounded-sm text-[0.9375rem] font-medium text-brand hover:underline">
+                      {SOCIAL_LABEL[l.network] ?? "Link"} <ExternalLink className="size-3.5" aria-hidden />
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </section>
+        )}
+        <ContactCard heading="Questions about this conference?" />
+      </div>
     </main>
   );
 }
