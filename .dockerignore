@@ -1,4 +1,10 @@
 **/node_modules
+.tmp-transfer
+.playwright-mcp
+.r2-legacy
+recovered
+recovered2
+/uploads*.zip
 **/.next
 **/dist
 **/dist-check

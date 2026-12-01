@@ -5,10 +5,10 @@
 #
 #   docker compose -f docker-compose.api.yml up -d --build   # build, apply migrations, start the API
 #   docker compose -f docker-compose.api.yml logs -f api
-#   docker compose -f docker-compose.api.yml run --rm api npm --prefix /app run db:migrate   # migrate only
+#   docker compose -f docker-compose.api.yml run --rm api node ../../packages/db/dist/migrate.js
 #   docker compose -f docker-compose.api.yml down
 #
-# Every start runs `npm run db:migrate` first and starts the API only if it succeeds
+# Every start applies pending migrations first and starts the API only if they succeed
 # (apps/api/Dockerfile CMD), so there is no separate migration step. A failed
 # migration stops the container; `logs api` shows why.
 #
@@ -26,8 +26,7 @@ services:
       # Container-specific overrides of values in apps/api/.env.
       HOST: 0.0.0.0
       PORT: 4000
-      # Reach a Next.js dev server running on the host machine.
-      WEB_REVALIDATE_URL: http://host.docker.internal:3000/internal/revalidate
+    # Set WEB_REVALIDATE_URL in apps/api/.env. A local web server is reachable via host.docker.internal.
     extra_hosts: ["host.docker.internal:host-gateway"]
     ports: ["127.0.0.1:4000:4000"]
     read_only: true

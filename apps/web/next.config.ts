@@ -79,8 +79,6 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
-  // Self-contained server bundle for the Docker image (traced from the monorepo root). Vercel builds its own.
-  ...(process.env.VERCEL ? {} : { output: "standalone" as const }),
   outputFileTracingRoot: path.join(import.meta.dirname, "../.."),
   experimental: {
     agentFeedback: true,
