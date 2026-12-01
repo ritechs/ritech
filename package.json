@@ -11,9 +11,9 @@
     "node": ">=22.12"
   },
   "scripts": {
-    "build": "npm run build -w @ritechs/shared -w @ritechs/db && npm run build -w @ritechs/api && npm run build -w @ritechs/web",
+    "build": "npm run build -w @ritechs/shared -w @ritechs/db && npm run build -w @ritechs/api && npm run build -w web",
     "build:packages": "npm run build -w @ritechs/shared -w @ritechs/db",
-    "dev:web": "npm run dev -w @ritechs/web",
+    "dev:web": "npm run dev -w web",
     "dev:api": "npm run dev -w @ritechs/api",
     "dev:worker": "npm run dev:worker -w @ritechs/api",
     "typecheck": "npm run typecheck --workspaces --if-present",
@@ -26,6 +26,6 @@
     "2fa:off": "npm run 2fa:off -w @ritechs/api --",
     "services:up": "docker compose -f docker-compose.dev.yml up -d",
     "start:api": "npm run start -w @ritechs/api",
-    "start:web": "npm run start -w @ritechs/web"
+    "start:web": "npm run start -w web"
   }
 }

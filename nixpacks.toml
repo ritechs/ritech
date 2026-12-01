@@ -31,14 +31,14 @@ providers = ["node"]
   # Only the website's workspace and the shared package it imports.
   # --include=dev is required: TypeScript and Tailwind are build-time tools.
   cmds = [
-    "npm ci --include=dev --include-workspace-root --workspace @ritechs/web --workspace @ritechs/shared",
+    "npm ci --include=dev --include-workspace-root --workspace web --workspace @ritechs/shared",
   ]
 
 [phases.build]
   dependsOn = ["install"]
   cmds = [
     "npm run build -w @ritechs/shared",
-    "npm run build -w @ritechs/web",
+    "npm run build -w web",
     # next build writes a self-contained server to .next/standalone but leaves the
     # static assets out of it; without these two copies every page loads unstyled.
     "cp -r apps/web/.next/static apps/web/.next/standalone/apps/web/.next/static",

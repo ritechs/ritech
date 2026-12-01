@@ -1,11 +1,11 @@
 {
-  "name": "@ritechs/web",
+  "name": "web",
   "version": "0.1.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start",
+    "start": "next start -p 3010",
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit"
   },

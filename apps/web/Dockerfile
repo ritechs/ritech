@@ -7,7 +7,7 @@ COPY packages/shared/package.json packages/shared/
 COPY packages/db/package.json packages/db/
 COPY apps/web/package.json apps/web/
 COPY apps/api/package.json apps/api/
-RUN npm ci --workspace @ritechs/web --workspace @ritechs/shared --include-workspace-root
+RUN npm ci --workspace web --workspace @ritechs/shared --include-workspace-root
 COPY packages/shared packages/shared
 COPY apps/web apps/web
 ENV NEXT_TELEMETRY_DISABLED=1
@@ -20,7 +20,7 @@ ARG NEXT_PUBLIC_MEDIA_URL=
 ENV NEXT_PUBLIC_MEDIA_URL=$NEXT_PUBLIC_MEDIA_URL
 ARG NEXT_PUBLIC_LEGACY_ASSET_BASE=
 ENV NEXT_PUBLIC_LEGACY_ASSET_BASE=$NEXT_PUBLIC_LEGACY_ASSET_BASE
-RUN npm run build -w @ritechs/shared && npm run build -w @ritechs/web
+RUN npm run build -w @ritechs/shared && npm run build -w web
 
 FROM node:22-bookworm-slim
 ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 PORT=3000 HOSTNAME=0.0.0.0

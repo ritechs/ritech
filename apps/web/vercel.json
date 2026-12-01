@@ -2,7 +2,7 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "nextjs",
   "installCommand": "cd ../.. && npm ci",
-  "buildCommand": "cd ../.. && npm run build -w @ritechs/shared && npm run build -w @ritechs/web",
+  "buildCommand": "cd ../.. && npm run build -w @ritechs/shared && npm run build -w web",
   "ignoreCommand": "git rev-parse --verify --quiet HEAD^ >/dev/null || exit 1; git diff --quiet HEAD^ HEAD -- . ../../packages/shared ../../package-lock.json",
   "regions": ["sin1"]
 }
