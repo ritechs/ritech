@@ -65,7 +65,7 @@ async function ConferencePageContent({ params }: { params: PageProps<"/conferenc
   const speakers = c.speakers.filter((s) => !isCommittee(s));
 
   return (
-    <main id="main" className="flex-1">
+    <main id="main" className="conference-page flex-1">
       <PageHeader
         title={c.title}
         backdrop={backdrop}
@@ -223,7 +223,7 @@ async function ConferencePageContent({ params }: { params: PageProps<"/conferenc
             <div className="mt-6 overflow-x-auto rounded-lg border border-rule">
               <table className="w-full min-w-[28rem] text-left text-[0.9375rem]">
                 <caption className="sr-only">{c.acronym} registration fees</caption>
-                <thead className="bg-paper text-sm text-muted-ink">
+                <thead className="bg-brand text-sm text-white">
                   <tr>
                     <th scope="col" className="px-4 py-3 font-medium">Category</th>
                     {feeColumns(d.fees).map((col) => (

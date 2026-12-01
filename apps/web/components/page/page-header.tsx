@@ -1,7 +1,6 @@
 import Link from "next/link";
-import { ChevronRight, Expand } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import { LegacyImage } from "@/components/media/legacy-image";
-import { legacyAsset } from "@/lib/assets";
 import { cn } from "@/lib/utils";
 
 /**
@@ -46,22 +45,14 @@ export function PageHeader({
 }) {
   if (backdrop) {
     return (
-      <div className="bg-brand-deep text-white">
-        <div className="container-site grid items-center gap-8 py-10 md:py-14 lg:grid-cols-2 lg:gap-12">
-          <div className="min-w-0">
-            <Breadcrumbs crumbs={crumbs} onDark />
-            <h1 className="mt-4 font-serif text-h2 font-normal [text-wrap:balance]">{title}</h1>
-            {description && <p className="mt-3 max-w-2xl text-[1.0625rem] leading-relaxed text-white/80">{description}</p>}
-            {children}
-          </div>
-          <a href={legacyAsset(backdrop)} target="_blank" rel="noopener noreferrer" className="group block min-w-0 rounded-lg focus-visible:ring-2 focus-visible:ring-highlight">
-            <span className="relative block aspect-video overflow-hidden rounded-lg">
-              <LegacyImage path={backdrop} alt={`Conference cover for ${title}`} fit="contain" sizes="(min-width: 1280px) 576px, (min-width: 1024px) 46vw, 100vw" fallback={<span />} />
-            </span>
-            <span className="flex min-h-11 items-center justify-end gap-2 text-sm text-white/85 group-hover:underline">
-              <Expand className="size-4" aria-hidden /> View full-size image<span className="sr-only"> (opens in a new tab)</span>
-            </span>
-          </a>
+      <div className="relative isolate overflow-hidden bg-brand-deep text-white">
+        <LegacyImage path={backdrop} alt="" sizes="100vw" className="object-[center_30%]" fallback={null} />
+        <div aria-hidden className="absolute inset-0 bg-brand-deep/80 md:bg-linear-to-r md:from-brand-deep/95 md:via-brand-deep/75 md:to-brand-deep/10" />
+        <div className="container-site relative flex min-h-80 flex-col justify-center py-14 md:min-h-96 md:py-20">
+          <Breadcrumbs crumbs={crumbs} onDark />
+          <h1 className="mt-4 max-w-3xl font-serif text-h2 font-normal [text-wrap:balance]">{title}</h1>
+          {description && <p className="mt-3 max-w-2xl text-[1.0625rem] leading-relaxed text-white/80">{description}</p>}
+          {children}
         </div>
       </div>
     );
