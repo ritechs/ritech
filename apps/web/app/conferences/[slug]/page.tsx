@@ -5,7 +5,7 @@ import { notFound } from "next/navigation";
 import { CalendarDays, Download, ExternalLink, MapPin } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/page/page-header";
-import { BulletList, ContactCard, PageBody, SectionTitle } from "@/components/page/content";
+import { BulletList, ContactCard, SectionTitle } from "@/components/page/content";
 import { RichContent, RichText } from "@/components/page/rich-text";
 import { ConferenceStatus, conferenceStatus } from "@/components/conferences/conference-card";
 import { CommitteeSection, ConferenceMoments, isCommittee, KeyDatesBand, SpeakerGrid, SponsorTicker } from "@/components/conferences/conference-bands";
@@ -97,9 +97,9 @@ async function ConferencePageContent({ params }: { params: PageProps<"/conferenc
       <SponsorTicker sponsors={d.sponsors} />
       <KeyDatesBand dates={c.keyDates} today={today} />
 
-      <PageBody
-        aside={
-          <>
+      <div className="container-site py-12 md:py-16">
+        <div className="flex flex-col lg:flow-root">
+          <aside className="order-last mt-8 space-y-6 lg:float-right lg:mt-0 lg:mb-8 lg:ml-12 lg:w-[30%]">
             {d.socialLinks.length > 0 && (
               <section className="rounded-lg border border-rule bg-surface p-6">
                 <h2 className="font-serif text-xl text-ink">Follow {c.acronym}</h2>
@@ -115,15 +115,14 @@ async function ConferencePageContent({ params }: { params: PageProps<"/conferenc
               </section>
             )}
             <ContactCard heading="Questions about this conference?" />
-          </>
-        }
-      >
-        {d.highlightsHtml && (
-          <div className="mb-8 rounded-lg border-l-2 border-brand bg-paper px-6 py-5 [&_strong]:font-medium">
-            <RichText html={d.highlightsHtml} />
-          </div>
-        )}
-        {d.aboutHtml && <RichText html={d.aboutHtml} />}
+          </aside>
+          {d.highlightsHtml && (
+            <div className="mb-8 flow-root rounded-lg border border-rule bg-paper p-6 md:p-8">
+              <RichText html={d.highlightsHtml} className="max-w-none md:text-lg" />
+            </div>
+          )}
+          {d.aboutHtml && <RichText html={d.aboutHtml} className="clear-both max-w-none md:text-lg lg:gap-12 lg:has-[>p+p]:columns-2 [&>p]:break-inside-avoid" />}
+        </div>
         {c.objective && !norm(plain(d.aboutHtml)).includes(norm(richToPlainText(c.objective)).slice(0, 120)) && (
           <>
             <SectionTitle className={d.aboutHtml ? undefined : "mt-0"}>Objective</SectionTitle>
@@ -196,10 +195,15 @@ async function ConferencePageContent({ params }: { params: PageProps<"/conferenc
         )}
 
         {d.submissionHtml && (
-          <>
-            <SectionTitle id="submission">Paper Submission</SectionTitle>
-            <RichText html={d.submissionHtml} className="mt-4" />
-          </>
+          <section aria-labelledby="submission" className="mt-14 overflow-hidden rounded-lg border border-rule">
+            <header className="flex flex-wrap items-center justify-between gap-4 border-b border-rule bg-paper px-5 py-6 sm:px-8">
+              <SectionTitle id="submission" className="mt-0 scroll-mt-28">Paper Submission</SectionTitle>
+              {status === "upcoming" && c.submissionUrl && (
+                <Button asChild><a href={c.submissionUrl} target="_blank" rel="noopener noreferrer">Submit a Paper <ExternalLink aria-hidden /></a></Button>
+              )}
+            </header>
+            <RichText html={d.submissionHtml} className="conference-submission max-w-none px-5 py-6 sm:p-8" />
+          </section>
         )}
 
         {(d.cameraReadyHtml || d.cameraReadyUrl || d.cameraReadyFileUrl) && (
@@ -292,7 +296,7 @@ async function ConferencePageContent({ params }: { params: PageProps<"/conferenc
             </div>
           </>
         )}
-      </PageBody>
+      </div>
 
       <ConferenceMoments albums={await getGallery()} />
     </main>
