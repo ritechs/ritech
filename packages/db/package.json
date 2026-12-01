@@ -27,13 +27,13 @@
     "studio": "drizzle-kit studio"
   },
   "dependencies": {
-    "drizzle-orm": "^0.45.4",
+    "drizzle-orm": "1.0.0-rc.6",
     "pg": "^8.23.1"
   },
   "devDependencies": {
     "@types/node": "^26.6.6",
     "@types/pg": "^8.15.6",
-    "drizzle-kit": "^0.31.11",
+    "drizzle-kit": "1.0.0-rc.6",
     "typescript": "^7.0.2"
   }
 }

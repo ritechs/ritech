@@ -1,8 +1,3 @@
--- Database-level protections drizzle-kit does not track (they were in the old
--- 0001_security_hardening and were lost when the migrations were squashed into
--- 0000). Every statement is safe to run again: databases created before the
--- squash already have all of this.
-
 -- Rate-limit counters are disposable: skip the write-ahead log for speed.
 ALTER TABLE rate_limits SET UNLOGGED;
 --> statement-breakpoint
@@ -22,7 +17,7 @@ BEGIN
 END;
 $$;
 --> statement-breakpoint
-CREATE OR REPLACE TRIGGER audit_logs_no_update BEFORE UPDATE OR DELETE ON audit_logs
+CREATE TRIGGER audit_logs_no_update BEFORE UPDATE OR DELETE ON audit_logs
   FOR EACH ROW EXECUTE FUNCTION audit_logs_guard();
 --> statement-breakpoint
 CREATE OR REPLACE FUNCTION audit_logs_block_truncate() RETURNS trigger
@@ -32,7 +27,7 @@ BEGIN
 END;
 $$;
 --> statement-breakpoint
-CREATE OR REPLACE TRIGGER audit_logs_no_truncate BEFORE TRUNCATE ON audit_logs
+CREATE TRIGGER audit_logs_no_truncate BEFORE TRUNCATE ON audit_logs
   FOR EACH STATEMENT EXECUTE FUNCTION audit_logs_block_truncate();
 --> statement-breakpoint
 

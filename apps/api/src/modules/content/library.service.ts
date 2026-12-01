@@ -369,11 +369,10 @@ export class LibraryService {
   /* --------------------------------- gallery ------------------------------- */
 
   async albums(publicOnly: boolean) {
-    const a = schema.galleryAlbums;
     const rows = await this.db.query.galleryAlbums.findMany({
-      where: publicOnly ? eq(a.status, "published") : undefined,
-      orderBy: (t, { desc: d }) => [d(t.takenOn), d(t.createdAt)],
-      with: { items: { with: { media: true }, orderBy: (t, { asc: x }) => [x(t.position)], limit: 1 } },
+      where: publicOnly ? { status: "published" } : undefined,
+      orderBy: { takenOn: "desc", createdAt: "desc" },
+      with: { items: { with: { media: true }, orderBy: { position: "asc" }, limit: 1 } },
     });
     const counts = new Map(
       (await this.db.select({ albumId: schema.galleryItems.albumId, n: count() }).from(schema.galleryItems).groupBy(schema.galleryItems.albumId)).map((r) => [r.albumId, Number(r.n)]),
@@ -382,10 +381,9 @@ export class LibraryService {
   }
 
   async album(slugOrId: string, publicOnly: boolean) {
-    const a = schema.galleryAlbums;
     const row = await this.db.query.galleryAlbums.findFirst({
-      where: and(isId(slugOrId) ? eq(a.id, slugOrId) : eq(a.slug, slugOrId), publicOnly ? eq(a.status, "published") : undefined),
-      with: { items: { with: { media: true }, orderBy: (t, { asc: x }) => [x(t.position)] } },
+      where: { ...(isId(slugOrId) ? { id: slugOrId } : { slug: slugOrId }), ...(publicOnly ? { status: "published" as const } : {}) },
+      with: { items: { with: { media: true }, orderBy: { position: "asc" } } },
     });
     if (!row) throw notFound("Album");
     return { ...row, items: row.items.map((i) => ({ id: i.id, mediaId: i.mediaId, legacyPath: i.legacyPath, caption: i.caption, url: this.url(i.media?.storageKey, i.legacyPath), width: i.media?.width ?? null, height: i.media?.height ?? null, alt: i.media?.alt ?? i.caption ?? row.title })) };

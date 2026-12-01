@@ -53,22 +53,22 @@ export class ConferencesService {
   async get(slugOrId: string, publicOnly: boolean) {
     const isId = /^[0-9a-f-]{36}$/i.test(slugOrId);
     const row = await this.db.query.conferences.findFirst({
-      where: and(isId ? eq(c.id, slugOrId) : eq(c.slug, slugOrId), publicOnly ? eq(c.status, "published") : undefined),
+      where: { ...(isId ? { id: slugOrId } : { slug: slugOrId }), ...(publicOnly ? { status: "published" as const } : {}) },
       with: {
         cover: true,
-        tracks: { orderBy: (t, { asc: a }) => [a(t.position)] },
-        dates: { orderBy: (t, { asc: a }) => [a(t.position)] },
-        fees: { orderBy: (t, { asc: a }) => [a(t.position)] },
-        committee: { orderBy: (t, { asc: a }) => [a(t.position)] },
-        awards: { orderBy: (t, { asc: a }) => [a(t.position)] },
-        sponsorship: { orderBy: (t, { asc: a }) => [a(t.position)] },
-        speakers: { with: { speaker: { with: { photo: true } } }, orderBy: (t, { asc: a }) => [a(t.position)] },
-        sponsors: { with: { organisation: { with: { logo: true } } }, orderBy: (t, { asc: a }) => [a(t.position)] },
+        tracks: { orderBy: { position: "asc" } },
+        dates: { orderBy: { position: "asc" } },
+        fees: { orderBy: { position: "asc" } },
+        committee: { orderBy: { position: "asc" } },
+        awards: { orderBy: { position: "asc" } },
+        sponsorship: { orderBy: { position: "asc" } },
+        speakers: { with: { speaker: { with: { photo: true } } }, orderBy: { position: "asc" } },
+        sponsors: { with: { organisation: { with: { logo: true } } }, orderBy: { position: "asc" } },
       },
     });
     if (!row) throw notFound("Conference");
     const { cover, speakers, sponsors, createdBy: _cb, legacyId: _l, legacyCoverPath, legacyCallForPapersPath, legacyCameraReadyPath, ...rest } = row;
-    const cfp = rest.callForPapersId ? await this.db.query.media.findFirst({ where: eq(schema.media.id, rest.callForPapersId) }) : null;
+    const cfp = rest.callForPapersId ? await this.db.query.media.findFirst({ where: { id: rest.callForPapersId } }) : null;
     // Committee portraits are stored as media ids beside the names; one query
     // turns the lot into URLs rather than one per member.
     const photoIds = [...new Set(rest.committee.flatMap((g) => g.memberPhotos).filter(Boolean))];

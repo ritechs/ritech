@@ -53,8 +53,8 @@ export class EventsService {
   async get(slugOrId: string, publicOnly: boolean) {
     const isId = /^[0-9a-f-]{36}$/i.test(slugOrId);
     const row = await this.db.query.events.findFirst({
-      where: and(isId ? eq(e.id, slugOrId) : eq(e.slug, slugOrId), publicOnly ? eq(e.status, "published") : undefined),
-      with: { cover: true, speakers: { with: { speaker: { with: { photo: true } } }, orderBy: (t, { asc: a }) => [a(t.position)] } },
+      where: { ...(isId ? { id: slugOrId } : { slug: slugOrId }), ...(publicOnly ? { status: "published" as const } : {}) },
+      with: { cover: true, speakers: { with: { speaker: { with: { photo: true } } }, orderBy: { position: "asc" } } },
     });
     if (!row) throw notFound("Event");
     const { cover, speakers, createdBy: _c, legacyId: _l, ...rest } = row;
