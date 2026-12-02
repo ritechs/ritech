@@ -112,12 +112,17 @@ async function ConferencePageContent({ params }: { params: PageProps<"/conferenc
               <RichText html={d.highlightsHtml} className="max-w-none md:text-lg" />
             </div>
           )}
-          {d.aboutHtml && <RichText html={d.aboutHtml} className="clear-both max-w-none md:text-lg lg:gap-12 lg:has-[>p+p]:columns-2 [&>p]:break-inside-avoid" />}
+          {d.aboutHtml && (
+            <>
+              <SectionTitle className="mt-0">The Objective</SectionTitle>
+              <RichText html={d.aboutHtml} className="clear-both mt-4 max-w-none md:text-lg lg:gap-12 lg:has-[>p+p]:columns-2 [&>p]:break-inside-avoid" />
+            </>
+          )}
         </div>
         {c.objective && !norm(plain(d.aboutHtml)).includes(norm(richToPlainText(c.objective)).slice(0, 120)) && (
           <>
             <SectionTitle className={d.aboutHtml ? undefined : "mt-0"}>Objective</SectionTitle>
-            <RichText html={isRichHtml(c.objective) ? c.objective : textToRichHtml(c.objective)} className="mt-4" />
+            <RichText html={isRichHtml(c.objective) ? c.objective : textToRichHtml(c.objective)} className="mt-4 max-w-none md:text-lg" />
           </>
         )}
         {c.publication.length > 0 && !d.highlightsHtml && (
@@ -129,7 +134,7 @@ async function ConferencePageContent({ params }: { params: PageProps<"/conferenc
         {d.joinUsHtml && (
           <>
             <SectionTitle>Join Us</SectionTitle>
-            <RichText html={d.joinUsHtml} className="mt-4" />
+            <RichText html={d.joinUsHtml} className="mt-4 max-w-none md:text-lg" />
           </>
         )}
 
@@ -176,6 +181,45 @@ async function ConferencePageContent({ params }: { params: PageProps<"/conferenc
             <SectionTitle>Speakers</SectionTitle>
             <SpeakerGrid speakers={speakers} />
           </>
+        )}
+
+        {(sections.packages.length > 0 || d.sponsorship.length > 0) && (
+          <section aria-labelledby="sponsorship" className="mt-14 overflow-hidden rounded-lg border border-rule bg-paper">
+            <header className="bg-brand-deep px-5 py-7 text-white sm:px-8">
+              <h2 id="sponsorship" className="font-serif text-h3">Sponsorship</h2>
+              {sections.invitation && <p className="mt-2 text-white/85">{sections.invitation}</p>}
+            </header>
+            <div className="grid items-start gap-4 p-5 sm:p-8 md:grid-cols-2">
+              {sections.packages.map((tier) => (
+                <details key={tier.tier} className="group rounded-lg border border-rule bg-surface open:border-rule-strong">
+                  <summary className="flex cursor-pointer list-none items-center justify-between gap-3 rounded-lg p-5 hover:bg-brand-wash [&::-webkit-details-marker]:hidden">
+                    <span className="min-w-0">
+                      <span className="block font-serif text-xl text-ink">{tier.tier}</span>
+                      <span className="mt-1 block font-medium text-brand numerals-tabular">{tier.price}</span>
+                    </span>
+                    <span aria-hidden className="text-2xl text-brand group-open:rotate-45">+</span>
+                  </summary>
+                  <RichText html={tier.html} className="max-w-none border-t border-rule p-5 text-base" />
+                </details>
+              ))}
+              {d.sponsorship.filter((t) => !sections.packages.some((entry) => norm(entry.tier) === norm(t.tier))).map((t) => (
+                <section key={t.tier} className="rounded-lg border border-rule bg-surface p-6">
+                  <div className="flex flex-wrap items-baseline justify-between gap-2">
+                    <h3 className="font-serif text-xl text-ink">{t.tier}</h3>
+                    <span className="font-serif text-xl text-brand numerals-tabular">{t.price}</span>
+                  </div>
+                  {t.availability && <p className="text-sm text-faint-ink">{t.availability}</p>}
+                  <BulletList items={t.highlights} className="[&_li]:text-[0.9375rem]" />
+                </section>
+              ))}
+            </div>
+            {sections.whyTitle && (
+              <div className="border-t border-rule bg-surface p-5 sm:p-8">
+                <h3 className="font-serif text-2xl">{sections.whyTitle}</h3>
+                <RichText html={sections.whyHtml} className="mt-4 max-w-none [&>ul]:md:columns-2 [&_li]:break-inside-avoid" />
+              </div>
+            )}
+          </section>
         )}
 
         {c.generalChairs && !d.committee.length && (
@@ -259,45 +303,6 @@ async function ConferencePageContent({ params }: { params: PageProps<"/conferenc
               ))}
             </ul>
           </>
-        )}
-
-        {(sections.packages.length > 0 || d.sponsorship.length > 0) && (
-          <section aria-labelledby="sponsorship" className="mt-14 overflow-hidden rounded-lg border border-rule bg-paper">
-            <header className="bg-brand-deep px-5 py-7 text-white sm:px-8">
-              <h2 id="sponsorship" className="font-serif text-h3">Sponsorship</h2>
-              {sections.invitation && <p className="mt-2 text-white/85">{sections.invitation}</p>}
-            </header>
-            <div className="grid items-start gap-4 p-5 sm:p-8 md:grid-cols-2">
-              {sections.packages.map((tier) => (
-                <details key={tier.tier} className="group rounded-lg border border-rule bg-surface open:border-rule-strong">
-                  <summary className="flex cursor-pointer list-none items-center justify-between gap-3 rounded-lg p-5 hover:bg-brand-wash [&::-webkit-details-marker]:hidden">
-                    <span className="min-w-0">
-                      <span className="block font-serif text-xl text-ink">{tier.tier}</span>
-                      <span className="mt-1 block font-medium text-brand numerals-tabular">{tier.price}</span>
-                    </span>
-                    <span aria-hidden className="text-2xl text-brand group-open:rotate-45">+</span>
-                  </summary>
-                  <RichText html={tier.html} className="max-w-none border-t border-rule p-5 text-base" />
-                </details>
-              ))}
-              {d.sponsorship.filter((t) => !sections.packages.some((entry) => norm(entry.tier) === norm(t.tier))).map((t) => (
-                <section key={t.tier} className="rounded-lg border border-rule bg-surface p-6">
-                  <div className="flex flex-wrap items-baseline justify-between gap-2">
-                    <h3 className="font-serif text-xl text-ink">{t.tier}</h3>
-                    <span className="font-serif text-xl text-brand numerals-tabular">{t.price}</span>
-                  </div>
-                  {t.availability && <p className="text-sm text-faint-ink">{t.availability}</p>}
-                  <BulletList items={t.highlights} className="[&_li]:text-[0.9375rem]" />
-                </section>
-              ))}
-            </div>
-            {sections.whyTitle && (
-              <div className="border-t border-rule bg-surface p-5 sm:p-8">
-                <h3 className="font-serif text-2xl">{sections.whyTitle}</h3>
-                <RichText html={sections.whyHtml} className="mt-4 max-w-none [&>ul]:md:columns-2 [&_li]:break-inside-avoid" />
-              </div>
-            )}
-          </section>
         )}
 
         {(committee.length > 0 || d.committee.length > 0) && (

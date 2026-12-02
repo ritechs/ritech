@@ -54,6 +54,7 @@ export function RichTextArea({
   variant = "short",
   max,
   placeholder,
+  required,
   onUploadImage,
 }: {
   id: string;
@@ -67,6 +68,8 @@ export function RichTextArea({
   variant?: "full" | "short";
   max?: number;
   placeholder?: string;
+  /** Marks the field in the label; the view decides what counts as filled in. */
+  required?: boolean;
   onUploadImage?: (file: File) => Promise<string>;
 }) {
   const error = errors?.[id];
@@ -76,6 +79,11 @@ export function RichTextArea({
     <div className={className}>
       <span id={`f-${id}-label`} className="text-sm font-medium text-ink" onClick={() => document.getElementById(`f-${id}`)?.focus()}>
         {label}
+        {required && (
+          <span className="ml-1 text-highlight" title="Required">
+            *<span className="sr-only"> (required)</span>
+          </span>
+        )}
       </span>
       <div className="mt-1.5">
         <RichTextEditor

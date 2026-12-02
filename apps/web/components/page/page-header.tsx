@@ -50,7 +50,7 @@ export function PageHeader({
         <div aria-hidden className="absolute inset-0 bg-brand-deep/80 md:bg-linear-to-r md:from-brand-deep/95 md:via-brand-deep/75 md:to-brand-deep/10" />
         <div className="container-site relative flex min-h-80 flex-col justify-center py-14 md:min-h-96 md:py-20">
           <Breadcrumbs crumbs={crumbs} onDark />
-          <h1 className="mt-4 max-w-3xl font-serif text-h2 font-normal [text-wrap:balance]">{title}</h1>
+          <h1 className="mt-4 max-w-[60rem] font-serif text-[clamp(1.75rem,1.05rem+2vw,3rem)] leading-[1.14] font-normal [text-wrap:balance]">{title}</h1>
           {description && <p className="mt-3 max-w-2xl text-[1.0625rem] leading-relaxed text-white/80">{description}</p>}
           {children}
         </div>

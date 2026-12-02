@@ -3,7 +3,7 @@
 import { useEffect, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, Download, ExternalLink, Plus } from "lucide-react";
+import { ArrowLeft, Copy, Download, ExternalLink, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
@@ -12,6 +12,7 @@ import { AdminPage, Badge, Confirm, DataTable, Empty, ErrorNote, Loading, Pager,
 import { Check, FormGrid, Repeater, RichTextArea, Select, TextArea, TextInput, focusFirstError } from "@/components/admin/form";
 import { EntityPicker, ORGANISATIONS, PdfField, SPEAKERS, type Picked } from "@/components/admin/pickers";
 import { ImageField, uploadEditorImage } from "@/components/admin/media";
+import { richToPlainText } from "@ritechs/shared";
 import { lines } from "@/lib/admin/text";
 import { qs, send, useApi, type Paged } from "@/lib/admin/use-api";
 import { useUrlState } from "@/lib/admin/url-state";
@@ -82,6 +83,21 @@ export function ConferencesView() {
                   { key: "title", header: "Title", cell: (r) => <span className="line-clamp-2">{r.title}</span>, hideBelow: "md" },
                   { key: "dates", header: "Dates", cell: (r) => (r.startDate ? `${fmtDate(r.startDate)}${r.endDate && r.endDate !== r.startDate ? ` – ${fmtDate(r.endDate)}` : ""}` : "—"), hideBelow: "sm" },
                   { key: "status", header: "Status", cell: (r) => <span className="flex flex-wrap gap-1"><Badge tone={statusTone(r.status)}>{label(r.status)}</Badge>{r.featured && <Badge tone="brand">Featured</Badge>}</span> },
+                  {
+                    key: "copy",
+                    header: "",
+                    // Most of a new conference repeats the last one: tracks, fees,
+                    // committee, sponsorship tiers. This opens the new-conference
+                    // form already filled in from this row.
+                    cell: (r) => (
+                      <Button asChild variant="ghost" size="sm">
+                        <Link href={`/admin/conferences/new?from=${r.id}`} title={`Start a new conference from ${r.acronym}`}>
+                          <Copy className="size-4" aria-hidden /> <span className="sr-only">Duplicate {r.acronym}</span>
+                          <span aria-hidden className="max-lg:hidden">Duplicate</span>
+                        </Link>
+                      </Button>
+                    ),
+                  },
                 ]}
               />
               <Pager page={list.data.page} pages={list.data.pages} total={list.data.total} onPage={(p) => url.set({ page: p })} />
@@ -212,24 +228,54 @@ function toApi(f: Form) {
 }
 
 
+/**
+ * A new conference started from an existing one.
+ *
+ * Everything that is the same year after year comes across — tracks, fees,
+ * committee, sponsorship tiers, the submission and camera-ready text. What
+ * identifies a particular conference does not: the address, the dates, the
+ * poster, where to submit, and its place in the homepage slider. It arrives as
+ * a draft, so the half-filled copy cannot be live by accident.
+ */
+function asCopy(f: Form): Form {
+  return {
+    ...f,
+    slug: "",
+    acronym: "",
+    title: `${f.title} (copy)`,
+    startDate: "",
+    endDate: "",
+    dates: [],
+    externalUrl: "",
+    submissionUrl: "",
+    status: "draft",
+    featured: false,
+    spotlightOrder: "",
+    cover: NO_FILE,
+    cfp: NO_FILE,
+    cameraReadyFile: NO_FILE,
+  };
+}
+
 export function ConferenceEditor({ id }: { id: string }) {
   const isNew = id === "new";
   const me = useAdmin();
   const router = useRouter();
   const toast = useToast();
-  const loaded = useApi<unknown>(isNew ? null : `/admin/conferences/${id}`);
+  const copyFrom = useUrlState().get("from");
+  const source = isNew && copyFrom ? copyFrom : null;
+  const loaded = useApi<unknown>(isNew ? (source ? `/admin/conferences/${source}` : null) : `/admin/conferences/${id}`);
   const regs = useApi<Paged<unknown>>(isNew ? null : `/admin/conferences/${id}/registrations?pageSize=1`);
-  const [form, setForm] = useState<Form | null>(isNew ? EMPTY : null);
+  const [form, setForm] = useState<Form | null>(isNew && !source ? EMPTY : null);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [saving, startSaving] = useTransition();
   const [del, setDel] = useState(false);
 
   useEffect(() => {
-    if (loaded.data && !form) {
-      const raf = requestAnimationFrame(() => setForm(fromApi(loaded.data)));
-      return () => cancelAnimationFrame(raf);
-    }
-  }, [loaded.data, form]);
+    // Not requestAnimationFrame: a tab opened in the background never gets a
+    // frame, and the editor would sit on its loading state until looked at.
+    if (loaded.data && !form) setForm(source ? asCopy(fromApi(loaded.data)) : fromApi(loaded.data));
+  }, [loaded.data, form, source]);
 
   if (loaded.error) return <AdminPage title="Conference"><ErrorNote message={loaded.error.message} onRetry={loaded.reload} /></AdminPage>;
   if (!form) return <AdminPage title="Conference"><Loading /></AdminPage>;
@@ -237,6 +283,21 @@ export function ConferenceEditor({ id }: { id: string }) {
 
   function save(e: React.FormEvent) {
     e.preventDefault();
+    // Both carry the page: the objective opens it and Join Us closes it, and a
+    // conference published without either reads as unfinished. Caught here so
+    // the editor is told which field rather than being handed a server error.
+    const empty = (v: string) => !richToPlainText(v).trim();
+    const missing: Record<string, string> = {
+      ...(empty(form!.objective) ? { objective: "An objective is required." } : {}),
+      ...(empty(form!.joinUs) ? { joinUs: "A Join us section is required." } : {}),
+    };
+    if (Object.keys(missing).length > 0) {
+      setErrors(missing);
+      focusFirstError(missing);
+      toast("error", "Fill in the objective and the Join us section before saving.");
+      return;
+    }
+
     startSaving(async () => {
       const res = await send<{ id: string }>(isNew ? "/admin/conferences" : `/admin/conferences/${id}`, isNew ? "POST" : "PUT", toApi(form!));
       if (!res.ok) {
@@ -255,7 +316,7 @@ export function ConferenceEditor({ id }: { id: string }) {
 
   return (
     <AdminPage
-      title={isNew ? "New Conference" : form.acronym || "Conference"}
+      title={isNew ? (source ? "New Conference (copied)" : "New Conference") : form.acronym || "Conference"}
       actions={
         <>
           <Button asChild variant="ghost" size="sm">
@@ -307,9 +368,9 @@ export function ConferenceEditor({ id }: { id: string }) {
             <RichTextArea id="summary" label="Short summary" value={form.summary} onChange={(v) => set({ summary: v })} errors={errors} rows={2} max={1000} />
             <RichTextArea id="highlights" label="Highlights" variant="full" value={form.highlights} onChange={(v) => set({ highlights: v })} errors={errors} hint="Shown at the top, e.g. publisher and indexing." rows={4} onUploadImage={uploadEditorImage} />
             <RichTextArea id="about" label="Introduction" variant="full" value={form.about} onChange={(v) => set({ about: v })} errors={errors} rows={6} onUploadImage={uploadEditorImage} />
-            <RichTextArea id="objective" label="Objective" variant="full" value={form.objective} onChange={(v) => set({ objective: v })} errors={errors} rows={4} onUploadImage={uploadEditorImage} />
+            <RichTextArea id="objective" label="Objective" required variant="full" value={form.objective} onChange={(v) => set({ objective: v })} errors={errors} rows={4} onUploadImage={uploadEditorImage} />
             <TextArea id="publication" label="Publication" value={form.publication} onChange={(v) => set({ publication: v })} errors={errors} hint="One line per item, e.g. “Springer proceedings (Scopus-indexed)”." rows={3} />
-            <RichTextArea id="joinUs" label="Join us" variant="full" value={form.joinUs} onChange={(v) => set({ joinUs: v })} errors={errors} rows={4} onUploadImage={uploadEditorImage} />
+            <RichTextArea id="joinUs" label="Join us" required variant="full" value={form.joinUs} onChange={(v) => set({ joinUs: v })} errors={errors} rows={4} onUploadImage={uploadEditorImage} />
             <RichTextArea id="paperSubmission" label="Paper submission guide" variant="full" value={form.paperSubmission} onChange={(v) => set({ paperSubmission: v })} errors={errors} rows={6} onUploadImage={uploadEditorImage} />
             <RichTextArea id="cameraReady" label="Camera-ready instructions" variant="full" value={form.cameraReady} onChange={(v) => set({ cameraReady: v })} errors={errors} rows={4} onUploadImage={uploadEditorImage} />
             <TextInput id="cameraReadyUrl" label="Camera-ready link (optional)" type="url" value={form.cameraReadyUrl} onChange={(v) => set({ cameraReadyUrl: v })} errors={errors} placeholder="https://ecopyright.ieee.org/…" />
