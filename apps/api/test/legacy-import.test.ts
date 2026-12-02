@@ -2,13 +2,15 @@ import { schema } from "@ritechs/db";
 import bcrypt from "bcryptjs";
 import { eq, sql } from "drizzle-orm";
 import { writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { countryFrom, htmlOf, runImport, socialLinkOf, trackOf } from "../src/cli/legacy-import.js";
 import { readDump } from "../src/cli/mysql-dump.js";
 import { nextIp, signedInStaff, startApp, WEB, type TestApp } from "./helpers.js";
 
 let t: TestApp;
-const file = "/tmp/ritechs-legacy-fixture.sql";
+const file = path.join(tmpdir(), "ritechs-legacy-fixture.sql");
 
 beforeAll(async () => {
   t = await startApp();

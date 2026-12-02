@@ -1,5 +1,8 @@
 # ── Dependencies & build output ─────────────────────────────
 node_modules/
+# pnpm is the package manager (see packageManager in package.json); an npm lockfile
+# hoists a second copy of shared deps into the root and shadows pnpm resolution.
+package-lock.json
 dist/
 dist-check/
 .next/

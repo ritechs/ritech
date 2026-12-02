@@ -11,12 +11,12 @@ export const siteConfig = {
   description:
     "RiTECHS connects researchers, scholars and innovators through publications, international conferences, mentorship and research training.",
   logo: {
-    /** Slate (brand colour) recolour of the supplied white logo, for light backgrounds. */
-    onLight: "/brand/ritechs-logo-slate.png",
-    /** Original supplied logo (white on transparent), for dark backgrounds. */
+    /** Full-colour lock-up on transparent, for light backgrounds. */
+    onLight: "/brand/ritechs-logo.png",
+    /** Same lock-up with the wordmark in white, for dark backgrounds. */
     onDark: "/brand/ritechs-logo-white.png",
-    width: 302,
-    height: 130,
+    width: 1200,
+    height: 514,
   },
   /** Social profiles, as linked from the old ritechs.org footer. */
   social: {

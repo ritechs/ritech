@@ -11,6 +11,6 @@ export default async function setup() {
   const pool = new pg.Pool({ connectionString: TEST_DB, max: 1 });
   await pool.query("DROP SCHEMA IF EXISTS public CASCADE; DROP SCHEMA IF EXISTS drizzle CASCADE; CREATE SCHEMA public;");
   const here = path.dirname(fileURLToPath(import.meta.url));
-  await migrate(drizzle(pool), { migrationsFolder: path.resolve(here, "../../../packages/db/migrations") });
+  await migrate(drizzle({ client: pool }), { migrationsFolder: path.resolve(here, "../../../packages/db/migrations") });
   await pool.end();
 }

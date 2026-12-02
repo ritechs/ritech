@@ -4,9 +4,9 @@ import { siteConfig } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
 /**
- * The supplied RiTECHS logo. The original white artwork is used on
- * dark surfaces; a recolour of the same artwork in the brand colour
- * (identical shapes and proportions) is used on light surfaces.
+ * The RiTECHS logo. Both files are the same supplied lock-up at the same
+ * size: full colour for light surfaces, and the white-wordmark version
+ * (which keeps the colour orbit and dots) for dark surfaces.
  */
 export function Logo({
   tone = "brand",
