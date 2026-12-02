@@ -74,7 +74,6 @@ export const primaryNav: NavItem[] = [
     ],
   },
   { label: "Conference", href: "/conference" },
-  { label: "Publication", href: "/publication" },
   {
     label: "Event",
     href: "/event",

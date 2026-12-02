@@ -5,10 +5,13 @@ import { Trending } from "@/components/home/trending";
 import { BuiltForResearch } from "@/components/home/built-for-research";
 import { ImpactStats } from "@/components/home/impact-stats";
 import { FeaturedResearch } from "@/components/home/featured-research";
+// Kept imported for the commented-out section below.
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 import { ResearchAreas } from "@/components/home/research-areas";
 // EventsSection is kept imported for the commented-out section below.
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 import { EventsSection, ProgrammeTiles } from "@/components/home/events-section";
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 import { HowItWorks } from "@/components/home/how-it-works";
 import { MentorshipSection } from "@/components/home/mentorship-section";
 import { ServicesSection } from "@/components/home/services-section";
@@ -72,14 +75,14 @@ export default async function HomePage() {
       <Trending />
       <BuiltForResearch />
       <ImpactStats />
-      <ResearchAreas />
+      {/* Research Areas — hidden for now. <ResearchAreas /> */}
       <FeaturedResearch />
       {/* Conferences & Academic Events — hidden for now; the featured conference
           is already in Trending at RiTECHS above. Uncomment to bring it back.
       <EventsSection />
       */}
       <ProgrammeTiles />
-      <HowItWorks />
+      {/* How It Works — hidden for now. <HowItWorks /> */}
       <MentorshipSection />
       <ServicesSection />
       <NewsSection />
