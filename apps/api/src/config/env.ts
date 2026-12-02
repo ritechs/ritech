@@ -77,28 +77,12 @@ const schema = z
     PASSWORD_BREACH_CHECK: bool(true),
     TURNSTILE_SECRET_KEY: z.string().optional(),
 
-    /**
-     * SMTP server. SMTP_USER and SMTP_PASS are what turn sending on: without them
-     * the API falls back to SMTP_URL, and without that it writes to the dev outbox.
-     * For Gmail, SMTP_PASS must be an app password, not the account password.
-     */
-    SMTP_HOST: z.string().default("smtp.gmail.com"),
-    SMTP_PORT: z.coerce.number().int().positive().default(465),
-    SMTP_USER: z.string().min(1).optional(),
-    SMTP_PASS: z.string().min(1).optional(),
-    /** Explicit TLS mode. When unset it is inferred from the port (465 = implicit TLS). */
-    SMTP_SECURE: z
-      .string()
-      .optional()
-      .transform((v) => (v === undefined ? undefined : v === "true")),
-    SMTP_FROM_NAME: z.string().optional(),
-    SMTP_FROM_EMAIL: z.email().optional(),
-    /**
-     * Older single-URL form (smtps://user:pass@host:465). Read only when SMTP_USER/SMTP_PASS
-     * are unset, so a deployment that still has it keeps sending until it is migrated.
-     */
     SMTP_URL: z.string().optional(),
-    /** From address used when SMTP_FROM_EMAIL is unset. */
+    /**
+     * Sends mail over HTTPS (resend.com) instead of SMTP. Needed on hosts that block SMTP
+     * ports, as some hosts do. Used instead of SMTP_URL when both are set.
+     */
+    RESEND_API_KEY: z.string().optional(),
     MAIL_FROM: z.string().default("RiTECHS <no-reply@ritechs.org>"),
     /** Where security notifications (new IP blocks, account lockouts) go. */
     SECURITY_ALERT_EMAIL: z.email().optional(),
@@ -134,8 +118,7 @@ const schema = z
     const fail = (path: string, message: string) => ctx.addIssue({ code: "custom", path: [path], message });
     if (!e.WEB_URL.startsWith("https://")) fail("WEB_URL", "must be https in production");
     for (const o of e.TRUSTED_ORIGINS) if (!o.startsWith("https://")) fail("TRUSTED_ORIGINS", `${o} must be https in production`);
-    if (!(e.SMTP_USER && e.SMTP_PASS) && !e.SMTP_URL)
-      fail("SMTP_USER", "and SMTP_PASS (or SMTP_URL) are required in production (verification and reset emails)");
+    if (!e.SMTP_URL && !e.RESEND_API_KEY) fail("SMTP_URL", "or RESEND_API_KEY is required in production (verification and reset emails)");
     if (!e.INTERNAL_API_TOKEN) fail("INTERNAL_API_TOKEN", "is required in production");
     if (!e.DATABASE_SSL && !isPrivateDatabaseHost(e.DATABASE_URL))
       fail("DATABASE_SSL", "must be true when the database is reached over the internet (a managed database such as Neon)");

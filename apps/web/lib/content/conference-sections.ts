@@ -54,3 +54,31 @@ export function conferenceSections(html = "") {
   }
   return result;
 }
+
+export type AwardRow = { title: string; prize: string };
+
+/**
+ * The old site stored Best Paper Awards as a two-column table; the import
+ * flattened it into one block per cell ("Award", "Prize", then each title
+ * followed by its prize). Pair them back up so the page can show a real table.
+ *
+ * Returns nothing when the text does not read as a flattened table — prose, an
+ * odd number of cells, or a second column that does not look like an amount —
+ * and the caller then renders the rich text unchanged.
+ */
+export function awardRows(html = ""): AwardRow[] {
+  if (!html.trim()) return [];
+  const cells = parseDocument(html)
+    .children.filter((block) => block.type === "tag")
+    .map((block) => DomUtils.textContent(block).replace(/\s+/g, " ").trim())
+    .filter(Boolean);
+  const headed = cells.length > 1 && /^awards?$/i.test(cells[0]!) && /^(?:prizes?|amounts?)$/i.test(cells[1]!);
+  const body = headed ? cells.slice(2) : cells;
+  if (body.length < 4 || body.length % 2 !== 0) return [];
+
+  const rows: AwardRow[] = [];
+  for (let i = 0; i < body.length; i += 2) rows.push({ title: body[i]!, prize: body[i + 1]! });
+  // Every second cell must read as a prize, and no title may, or this is prose.
+  const prizeLike = (v: string) => /^(?:us\s*)?[$€£₹]\s*[\d,.]+/i.test(v) || /^[\d,.]+\s*(?:usd|eur|gbp|bdt|taka)\b/i.test(v);
+  return rows.every((r) => prizeLike(r.prize) && !prizeLike(r.title)) ? rows : [];
+}

@@ -1,4 +1,4 @@
-import { conferenceSections } from "@/lib/content/conference-sections";
+import { awardRows, conferenceSections, type AwardRow } from "@/lib/content/conference-sections";
 import { isRichHtml, richExcerpt, richToPlainText, textToRichHtml } from "@ritechs/shared";
 import type { Metadata } from "next";
 import { Suspense } from "react";
@@ -50,6 +50,11 @@ async function ConferencePageContent({ params }: { params: PageProps<"/conferenc
   const status = conferenceStatus(c, today);
   const d = c.details;
   const sections = conferenceSections(d.submissionHtml);
+  // Imported conferences keep their awards as a flattened table in the rich text;
+  // recovered rows render in the same table as conferences that have proper ones.
+  const recoveredAwards: AwardRow[] = d.awards.length > 0 ? [] : awardRows(sections.awardsHtml);
+  const awards: AwardRow[] = d.awards.length > 0 ? d.awards : recoveredAwards;
+  const awardsHtml = recoveredAwards.length > 0 ? "" : sections.awardsHtml;
   // The cover arrives on the detail payload as details.coverUrl; `poster` is
   // only ever set by the listing. With neither, the header stays a light band,
   // and the type over it has to stay dark — hence one flag, read twice.
@@ -288,18 +293,31 @@ async function ConferencePageContent({ params }: { params: PageProps<"/conferenc
           </>
         )}
 
-        {(d.awards.length > 0 || sections.awardsHtml.trim()) && (
+        {(awards.length > 0 || awardsHtml.trim()) && (
           <>
             <SectionTitle>Best Paper Awards</SectionTitle>
-            {sections.awardsHtml.trim() && <RichText html={sections.awardsHtml} className="mt-6 max-w-none overflow-x-auto [&_table]:w-full [&_td]:border-b [&_td]:border-rule [&_td]:p-3 [&_tr:first-child]:bg-paper [&_tr:first-child]:font-medium" />}
-            <ul className="mt-6 grid gap-3 sm:grid-cols-2">
-              {d.awards.map((a) => (
-                <li key={a.title} className="flex items-center justify-between gap-4 rounded-lg border border-rule bg-surface p-4">
-                  <span className="text-ink">{a.title}</span>
-                  <span className="font-serif text-xl text-brand numerals-tabular">{a.prize}</span>
-                </li>
-              ))}
-            </ul>
+            {awardsHtml.trim() && <RichText html={awardsHtml} className="mt-6 max-w-none overflow-x-auto [&_table]:w-full [&_td]:border-b [&_td]:border-rule [&_td]:p-3 [&_tr:first-child]:bg-paper [&_tr:first-child]:font-medium" />}
+            {awards.length > 0 && (
+              <div className="mt-6 overflow-x-auto rounded-lg border border-rule">
+                <table className="w-full min-w-[28rem] text-left text-[0.9375rem]">
+                  <caption className="sr-only">{c.acronym} best paper awards</caption>
+                  <thead className="bg-brand text-sm text-white">
+                    <tr>
+                      <th scope="col" className="px-4 py-3 font-medium">Award</th>
+                      <th scope="col" className="px-4 py-3 font-medium">Prize</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-rule numerals-tabular">
+                    {awards.map((a) => (
+                      <tr key={a.title}>
+                        <th scope="row" className="px-4 py-3 font-medium text-ink">{a.title}</th>
+                        <td className="px-4 py-3">{a.prize}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
           </>
         )}
 
