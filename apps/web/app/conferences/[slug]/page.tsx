@@ -184,7 +184,7 @@ async function ConferencePageContent({ params }: { params: PageProps<"/conferenc
         )}
 
         {(sections.packages.length > 0 || d.sponsorship.length > 0) && (
-          <section aria-labelledby="sponsorship">
+          <section aria-labelledby="sponsorship" className="mt-14">
             <SectionTitle id="sponsorship">Sponsorship</SectionTitle>
             {sections.invitation && <div className="mt-6 rounded-t-lg bg-[#1c2934] px-5 py-6 text-white sm:px-8"><p className="text-[1.0625rem] leading-relaxed md:text-lg">{sections.invitation}</p></div>}
             <div className={`grid items-start gap-4 overflow-hidden border border-rule bg-paper p-5 sm:p-8 md:grid-cols-2 ${sections.invitation ? "rounded-b-lg" : "mt-6 rounded-lg"}`}>
