@@ -185,11 +185,9 @@ async function ConferencePageContent({ params }: { params: PageProps<"/conferenc
 
         {(sections.packages.length > 0 || d.sponsorship.length > 0) && (
           <section aria-labelledby="sponsorship">
-            {/* The heading and the invitation read as part of the page, above
-                the panel, rather than as a dark bar wrapped around them. */}
             <SectionTitle id="sponsorship">Sponsorship</SectionTitle>
-            {sections.invitation && <p className="mt-3 max-w-none text-[1.0625rem] leading-relaxed text-ink/90 md:text-lg">{sections.invitation}</p>}
-            <div className="mt-6 grid items-start gap-4 overflow-hidden rounded-lg border border-rule bg-paper p-5 sm:p-8 md:grid-cols-2">
+            {sections.invitation && <div className="mt-6 rounded-t-lg bg-[#1c2934] px-5 py-6 text-white sm:px-8"><p className="text-[1.0625rem] leading-relaxed md:text-lg">{sections.invitation}</p></div>}
+            <div className={`grid items-start gap-4 overflow-hidden border border-rule bg-paper p-5 sm:p-8 md:grid-cols-2 ${sections.invitation ? "rounded-b-lg" : "mt-6 rounded-lg"}`}>
               {sections.packages.map((tier) => (
                 <details key={tier.tier} className="group rounded-lg border border-rule bg-surface open:border-rule-strong">
                   <summary className="flex cursor-pointer list-none items-center justify-between gap-3 rounded-lg p-5 hover:bg-brand-wash [&::-webkit-details-marker]:hidden">
