@@ -1,0 +1,242 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "68cc03e8-c90c-4c16-aede-dc208d2c5799",
+  "prevIds": [
+    "f881465f-0db2-4c6c-a7e0-5f546bcd39be"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "events",
+        "schedule_note"
+      ],
+      "writes": [
+        "s|col|public.events.schedule_note",
+        "n|col|public.events.schedule_note",
+        "e|col|public.events.schedule_note"
+      ],
+      "reads": [
+        "n|tbl|public.events",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "member_profiles",
+        "research_field"
+      ],
+      "writes": [
+        "s|col|public.member_profiles.research_field",
+        "n|col|public.member_profiles.research_field",
+        "e|col|public.member_profiles.research_field"
+      ],
+      "reads": [
+        "n|tbl|public.member_profiles",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "member_profiles",
+        "links"
+      ],
+      "writes": [
+        "s|col|public.member_profiles.links",
+        "n|col|public.member_profiles.links",
+        "e|col|public.member_profiles.links"
+      ],
+      "reads": [
+        "n|tbl|public.member_profiles",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "member_profiles",
+        "membership_label"
+      ],
+      "writes": [
+        "s|col|public.member_profiles.membership_label",
+        "n|col|public.member_profiles.membership_label",
+        "e|col|public.member_profiles.membership_label"
+      ],
+      "reads": [
+        "n|tbl|public.member_profiles",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "member_profiles",
+        "legacy_mentor_id"
+      ],
+      "writes": [
+        "s|col|public.member_profiles.legacy_mentor_id",
+        "n|col|public.member_profiles.legacy_mentor_id",
+        "e|col|public.member_profiles.legacy_mentor_id"
+      ],
+      "reads": [
+        "n|tbl|public.member_profiles",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "speakers",
+        "legacy_photo_path"
+      ],
+      "writes": [
+        "s|col|public.speakers.legacy_photo_path",
+        "n|col|public.speakers.legacy_photo_path",
+        "e|col|public.speakers.legacy_photo_path"
+      ],
+      "reads": [
+        "n|tbl|public.speakers",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "member_profiles",
+        "country"
+      ],
+      "writes": [
+        "s|colprop|public.member_profiles.country.notNull"
+      ],
+      "reads": [
+        "n|tbl|public.member_profiles",
+        "n|sch|public",
+        "n|col|public.member_profiles.country"
+      ],
+      "sqlHash": "d091265de230443a"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "events",
+        "name": "schedule_note",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "member_profiles",
+        "name": "research_field",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "member_profiles",
+        "name": "links",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'{}'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "member_profiles",
+        "name": "membership_label",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "member_profiles",
+        "name": "legacy_mentor_id",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "speakers",
+        "name": "legacy_photo_path",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"member_profiles\",\"country\"]",
+      "set": {
+        "notNull": false
+      }
+    }
+  ]
+}

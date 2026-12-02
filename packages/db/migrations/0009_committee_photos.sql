@@ -1,1 +1,0 @@
-ALTER TABLE "conference_committee" ADD COLUMN "member_photos" text[] DEFAULT '{}'::text[] NOT NULL;

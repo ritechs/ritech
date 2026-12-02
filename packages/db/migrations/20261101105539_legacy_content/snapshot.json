@@ -1,0 +1,578 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "295cf90a-2e06-49a1-b33a-70deeaac980a",
+  "prevIds": [
+    "4afc159a-6e60-4d59-b3a3-ee1926a0b26e"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "conference_fees",
+        "overseas_amount"
+      ],
+      "writes": [
+        "s|col|public.conference_fees.overseas_amount",
+        "n|col|public.conference_fees.overseas_amount",
+        "e|col|public.conference_fees.overseas_amount"
+      ],
+      "reads": [
+        "n|tbl|public.conference_fees",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "conference_fees",
+        "overseas_currency"
+      ],
+      "writes": [
+        "s|col|public.conference_fees.overseas_currency",
+        "n|col|public.conference_fees.overseas_currency",
+        "e|col|public.conference_fees.overseas_currency"
+      ],
+      "reads": [
+        "n|tbl|public.conference_fees",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "conferences",
+        "highlights"
+      ],
+      "writes": [
+        "s|col|public.conferences.highlights",
+        "n|col|public.conferences.highlights",
+        "e|col|public.conferences.highlights"
+      ],
+      "reads": [
+        "n|tbl|public.conferences",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "conferences",
+        "camera_ready"
+      ],
+      "writes": [
+        "s|col|public.conferences.camera_ready",
+        "n|col|public.conferences.camera_ready",
+        "e|col|public.conferences.camera_ready"
+      ],
+      "reads": [
+        "n|tbl|public.conferences",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "conferences",
+        "camera_ready_url"
+      ],
+      "writes": [
+        "s|col|public.conferences.camera_ready_url",
+        "n|col|public.conferences.camera_ready_url",
+        "e|col|public.conferences.camera_ready_url"
+      ],
+      "reads": [
+        "n|tbl|public.conferences",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "conferences",
+        "registration_note"
+      ],
+      "writes": [
+        "s|col|public.conferences.registration_note",
+        "n|col|public.conferences.registration_note",
+        "e|col|public.conferences.registration_note"
+      ],
+      "reads": [
+        "n|tbl|public.conferences",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "conferences",
+        "social_links"
+      ],
+      "writes": [
+        "s|col|public.conferences.social_links",
+        "n|col|public.conferences.social_links",
+        "e|col|public.conferences.social_links"
+      ],
+      "reads": [
+        "n|tbl|public.conferences",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "conferences",
+        "legacy_cover_path"
+      ],
+      "writes": [
+        "s|col|public.conferences.legacy_cover_path",
+        "n|col|public.conferences.legacy_cover_path",
+        "e|col|public.conferences.legacy_cover_path"
+      ],
+      "reads": [
+        "n|tbl|public.conferences",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "conferences",
+        "legacy_call_for_papers_path"
+      ],
+      "writes": [
+        "s|col|public.conferences.legacy_call_for_papers_path",
+        "n|col|public.conferences.legacy_call_for_papers_path",
+        "e|col|public.conferences.legacy_call_for_papers_path"
+      ],
+      "reads": [
+        "n|tbl|public.conferences",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "conferences",
+        "legacy_camera_ready_path"
+      ],
+      "writes": [
+        "s|col|public.conferences.legacy_camera_ready_path",
+        "n|col|public.conferences.legacy_camera_ready_path",
+        "e|col|public.conferences.legacy_camera_ready_path"
+      ],
+      "reads": [
+        "n|tbl|public.conferences",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "gallery_albums",
+        "legacy_id"
+      ],
+      "writes": [
+        "s|col|public.gallery_albums.legacy_id",
+        "n|col|public.gallery_albums.legacy_id",
+        "e|col|public.gallery_albums.legacy_id"
+      ],
+      "reads": [
+        "n|tbl|public.gallery_albums",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "gallery_items",
+        "legacy_path"
+      ],
+      "writes": [
+        "s|col|public.gallery_items.legacy_path",
+        "n|col|public.gallery_items.legacy_path",
+        "e|col|public.gallery_items.legacy_path"
+      ],
+      "reads": [
+        "n|tbl|public.gallery_items",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "member_profiles",
+        "projects"
+      ],
+      "writes": [
+        "s|col|public.member_profiles.projects",
+        "n|col|public.member_profiles.projects",
+        "e|col|public.member_profiles.projects"
+      ],
+      "reads": [
+        "n|tbl|public.member_profiles",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "news_posts",
+        "legacy_cover_path"
+      ],
+      "writes": [
+        "s|col|public.news_posts.legacy_cover_path",
+        "n|col|public.news_posts.legacy_cover_path",
+        "e|col|public.news_posts.legacy_cover_path"
+      ],
+      "reads": [
+        "n|tbl|public.news_posts",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "gallery_items",
+        "media_id"
+      ],
+      "writes": [
+        "s|colprop|public.gallery_items.media_id.notNull"
+      ],
+      "reads": [
+        "n|tbl|public.gallery_items",
+        "n|sch|public",
+        "n|col|public.gallery_items.media_id"
+      ],
+      "sqlHash": "4da334e1c963191a"
+    },
+    {
+      "statementType": "add_unique",
+      "statementTarget": [
+        "table",
+        "public",
+        "gallery_albums"
+      ],
+      "writes": [
+        "s|uq|public.gallery_albums.gallery_albums_legacy_id_unique",
+        "n|uq|public.gallery_albums.gallery_albums_legacy_id_unique",
+        "e|uq|public.gallery_albums.gallery_albums_legacy_id_unique",
+        "n|con|public.gallery_albums.gallery_albums_legacy_id_unique",
+        "n|rel|public.gallery_albums_legacy_id_unique"
+      ],
+      "reads": [
+        "n|tbl|public.gallery_albums",
+        "n|sch|public",
+        "n|col|public.gallery_albums.legacy_id"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "gallery_items"
+      ],
+      "writes": [
+        "s|ck|public.gallery_items.gallery_items_source_check",
+        "n|ck|public.gallery_items.gallery_items_source_check",
+        "e|ck|public.gallery_items.gallery_items_source_check",
+        "n|con|public.gallery_items.gallery_items_source_check"
+      ],
+      "reads": [
+        "n|tbl|public.gallery_items",
+        "n|sch|public",
+        "n|col|public.gallery_items.media_id",
+        "n|col|public.gallery_items.legacy_path"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "conference_fees",
+        "name": "overseas_amount",
+        "type": "numeric(10,2)",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "conference_fees",
+        "name": "overseas_currency",
+        "type": "char(3)",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "conferences",
+        "name": "highlights",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "conferences",
+        "name": "camera_ready",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "conferences",
+        "name": "camera_ready_url",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "conferences",
+        "name": "registration_note",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "conferences",
+        "name": "social_links",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'[]'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "conferences",
+        "name": "legacy_cover_path",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "conferences",
+        "name": "legacy_call_for_papers_path",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "conferences",
+        "name": "legacy_camera_ready_path",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "gallery_albums",
+        "name": "legacy_id",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "gallery_items",
+        "name": "legacy_path",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "member_profiles",
+        "name": "projects",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'[]'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "news_posts",
+        "name": "legacy_cover_path",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "gallery_albums",
+        "name": "gallery_albums_legacy_id_unique",
+        "nameExplicit": false,
+        "columns": [
+          "legacy_id"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "gallery_items",
+        "name": "gallery_items_source_check",
+        "value": "\"gallery_items\".\"media_id\" IS NOT NULL OR \"gallery_items\".\"legacy_path\" IS NOT NULL",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"gallery_items\",\"media_id\"]",
+      "set": {
+        "notNull": false
+      }
+    }
+  ]
+}

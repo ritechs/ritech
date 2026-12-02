@@ -1,0 +1,47 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "9ce50cc4-c563-4d5b-a593-ea272a5293d2",
+  "prevIds": [
+    "21383a3d-6eee-43d3-89b2-64e00244de0d"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "conferences",
+        "spotlight_order"
+      ],
+      "writes": [
+        "s|col|public.conferences.spotlight_order",
+        "n|col|public.conferences.spotlight_order",
+        "e|col|public.conferences.spotlight_order"
+      ],
+      "reads": [
+        "n|tbl|public.conferences",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "conferences",
+        "name": "spotlight_order",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

@@ -1,0 +1,1903 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "20c38e65-84fa-4ca0-b4b7-c97d1d5cdc44",
+  "prevIds": [
+    "3ab1b878-ec0b-4582-84bc-e42900b8ad30"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "funding_calls"
+      ],
+      "writes": [
+        "s|tbl|public.funding_calls",
+        "n|tbl|public.funding_calls",
+        "e|tbl|public.funding_calls",
+        "n|rel|public.funding_calls",
+        "n|type|public.funding_calls",
+        "n|rel|public.funding_calls_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "member_messages"
+      ],
+      "writes": [
+        "s|tbl|public.member_messages",
+        "n|tbl|public.member_messages",
+        "e|tbl|public.member_messages",
+        "n|rel|public.member_messages",
+        "n|type|public.member_messages",
+        "n|rel|public.member_messages_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "member_requests"
+      ],
+      "writes": [
+        "s|tbl|public.member_requests",
+        "n|tbl|public.member_requests",
+        "e|tbl|public.member_requests",
+        "n|rel|public.member_requests",
+        "n|type|public.member_requests",
+        "n|rel|public.member_requests_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "member_resources"
+      ],
+      "writes": [
+        "s|tbl|public.member_resources",
+        "n|tbl|public.member_resources",
+        "e|tbl|public.member_resources",
+        "n|rel|public.member_resources",
+        "n|type|public.member_resources",
+        "n|rel|public.member_resources_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "mentor_courses"
+      ],
+      "writes": [
+        "s|tbl|public.mentor_courses",
+        "n|tbl|public.mentor_courses",
+        "e|tbl|public.mentor_courses",
+        "n|rel|public.mentor_courses",
+        "n|type|public.mentor_courses",
+        "n|rel|public.mentor_courses_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "member_profiles",
+        "citations"
+      ],
+      "writes": [
+        "s|col|public.member_profiles.citations",
+        "n|col|public.member_profiles.citations",
+        "e|col|public.member_profiles.citations"
+      ],
+      "reads": [
+        "n|tbl|public.member_profiles",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "funding_calls",
+        "funding_calls_open_idx"
+      ],
+      "writes": [
+        "s|idx|public.funding_calls_open_idx",
+        "n|idx|public.funding_calls_open_idx",
+        "e|idx|public.funding_calls_open_idx",
+        "n|rel|public.funding_calls_open_idx"
+      ],
+      "reads": [
+        "n|tbl|public.funding_calls",
+        "n|sch|public",
+        "n|col|public.funding_calls.open",
+        "n|col|public.funding_calls.deadline"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "funding_calls",
+        "funding_calls_user_idx"
+      ],
+      "writes": [
+        "s|idx|public.funding_calls_user_idx",
+        "n|idx|public.funding_calls_user_idx",
+        "e|idx|public.funding_calls_user_idx",
+        "n|rel|public.funding_calls_user_idx"
+      ],
+      "reads": [
+        "n|tbl|public.funding_calls",
+        "n|sch|public",
+        "n|col|public.funding_calls.user_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "member_messages",
+        "member_messages_to_idx"
+      ],
+      "writes": [
+        "s|idx|public.member_messages_to_idx",
+        "n|idx|public.member_messages_to_idx",
+        "e|idx|public.member_messages_to_idx",
+        "n|rel|public.member_messages_to_idx"
+      ],
+      "reads": [
+        "n|tbl|public.member_messages",
+        "n|sch|public",
+        "n|col|public.member_messages.to_user_id",
+        "n|col|public.member_messages.created_at"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "member_messages",
+        "member_messages_from_idx"
+      ],
+      "writes": [
+        "s|idx|public.member_messages_from_idx",
+        "n|idx|public.member_messages_from_idx",
+        "e|idx|public.member_messages_from_idx",
+        "n|rel|public.member_messages_from_idx"
+      ],
+      "reads": [
+        "n|tbl|public.member_messages",
+        "n|sch|public",
+        "n|col|public.member_messages.from_user_id",
+        "n|col|public.member_messages.created_at"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "member_requests",
+        "member_requests_to_idx"
+      ],
+      "writes": [
+        "s|idx|public.member_requests_to_idx",
+        "n|idx|public.member_requests_to_idx",
+        "e|idx|public.member_requests_to_idx",
+        "n|rel|public.member_requests_to_idx"
+      ],
+      "reads": [
+        "n|tbl|public.member_requests",
+        "n|sch|public",
+        "n|col|public.member_requests.to_user_id",
+        "n|col|public.member_requests.status",
+        "n|col|public.member_requests.created_at"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "member_requests",
+        "member_requests_from_idx"
+      ],
+      "writes": [
+        "s|idx|public.member_requests_from_idx",
+        "n|idx|public.member_requests_from_idx",
+        "e|idx|public.member_requests_from_idx",
+        "n|rel|public.member_requests_from_idx"
+      ],
+      "reads": [
+        "n|tbl|public.member_requests",
+        "n|sch|public",
+        "n|col|public.member_requests.from_user_id",
+        "n|col|public.member_requests.created_at"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "member_requests",
+        "member_requests_one_open_idx"
+      ],
+      "writes": [
+        "s|idx|public.member_requests_one_open_idx",
+        "n|idx|public.member_requests_one_open_idx",
+        "e|idx|public.member_requests_one_open_idx",
+        "n|rel|public.member_requests_one_open_idx"
+      ],
+      "reads": [
+        "n|tbl|public.member_requests",
+        "n|sch|public",
+        "n|col|public.member_requests.kind",
+        "n|col|public.member_requests.from_user_id",
+        "n|col|public.member_requests.to_user_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "member_resources",
+        "member_resources_user_idx"
+      ],
+      "writes": [
+        "s|idx|public.member_resources_user_idx",
+        "n|idx|public.member_resources_user_idx",
+        "e|idx|public.member_resources_user_idx",
+        "n|rel|public.member_resources_user_idx"
+      ],
+      "reads": [
+        "n|tbl|public.member_resources",
+        "n|sch|public",
+        "n|col|public.member_resources.user_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "mentor_courses",
+        "mentor_courses_user_idx"
+      ],
+      "writes": [
+        "s|idx|public.mentor_courses_user_idx",
+        "n|idx|public.mentor_courses_user_idx",
+        "e|idx|public.mentor_courses_user_idx",
+        "n|rel|public.mentor_courses_user_idx"
+      ],
+      "reads": [
+        "n|tbl|public.mentor_courses",
+        "n|sch|public",
+        "n|col|public.mentor_courses.user_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "funding_calls"
+      ],
+      "writes": [
+        "s|fk|public.funding_calls.funding_calls_user_id_member_profiles_user_id_fk",
+        "n|fk|public.funding_calls.funding_calls_user_id_member_profiles_user_id_fk",
+        "e|fk|public.funding_calls.funding_calls_user_id_member_profiles_user_id_fk",
+        "n|con|public.funding_calls.funding_calls_user_id_member_profiles_user_id_fk"
+      ],
+      "reads": [
+        "n|tbl|public.funding_calls",
+        "n|sch|public",
+        "n|tbl|public.member_profiles",
+        "n|sch|public",
+        "n|col|public.funding_calls.user_id",
+        "n|col|public.member_profiles.user_id",
+        "e|uniqueness|public.member_profiles.user_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "member_messages"
+      ],
+      "writes": [
+        "s|fk|public.member_messages.member_messages_from_user_id_user_id_fk",
+        "n|fk|public.member_messages.member_messages_from_user_id_user_id_fk",
+        "e|fk|public.member_messages.member_messages_from_user_id_user_id_fk",
+        "n|con|public.member_messages.member_messages_from_user_id_user_id_fk"
+      ],
+      "reads": [
+        "n|tbl|public.member_messages",
+        "n|sch|public",
+        "n|tbl|public.user",
+        "n|sch|public",
+        "n|col|public.member_messages.from_user_id",
+        "n|col|public.user.id",
+        "e|uniqueness|public.user.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "member_messages"
+      ],
+      "writes": [
+        "s|fk|public.member_messages.member_messages_to_user_id_user_id_fk",
+        "n|fk|public.member_messages.member_messages_to_user_id_user_id_fk",
+        "e|fk|public.member_messages.member_messages_to_user_id_user_id_fk",
+        "n|con|public.member_messages.member_messages_to_user_id_user_id_fk"
+      ],
+      "reads": [
+        "n|tbl|public.member_messages",
+        "n|sch|public",
+        "n|tbl|public.user",
+        "n|sch|public",
+        "n|col|public.member_messages.to_user_id",
+        "n|col|public.user.id",
+        "e|uniqueness|public.user.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "member_requests"
+      ],
+      "writes": [
+        "s|fk|public.member_requests.member_requests_from_user_id_user_id_fk",
+        "n|fk|public.member_requests.member_requests_from_user_id_user_id_fk",
+        "e|fk|public.member_requests.member_requests_from_user_id_user_id_fk",
+        "n|con|public.member_requests.member_requests_from_user_id_user_id_fk"
+      ],
+      "reads": [
+        "n|tbl|public.member_requests",
+        "n|sch|public",
+        "n|tbl|public.user",
+        "n|sch|public",
+        "n|col|public.member_requests.from_user_id",
+        "n|col|public.user.id",
+        "e|uniqueness|public.user.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "member_requests"
+      ],
+      "writes": [
+        "s|fk|public.member_requests.member_requests_to_user_id_user_id_fk",
+        "n|fk|public.member_requests.member_requests_to_user_id_user_id_fk",
+        "e|fk|public.member_requests.member_requests_to_user_id_user_id_fk",
+        "n|con|public.member_requests.member_requests_to_user_id_user_id_fk"
+      ],
+      "reads": [
+        "n|tbl|public.member_requests",
+        "n|sch|public",
+        "n|tbl|public.user",
+        "n|sch|public",
+        "n|col|public.member_requests.to_user_id",
+        "n|col|public.user.id",
+        "e|uniqueness|public.user.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "member_requests"
+      ],
+      "writes": [
+        "s|fk|public.member_requests.member_requests_course_id_mentor_courses_id_fk",
+        "n|fk|public.member_requests.member_requests_course_id_mentor_courses_id_fk",
+        "e|fk|public.member_requests.member_requests_course_id_mentor_courses_id_fk",
+        "n|con|public.member_requests.member_requests_course_id_mentor_courses_id_fk"
+      ],
+      "reads": [
+        "n|tbl|public.member_requests",
+        "n|sch|public",
+        "n|tbl|public.mentor_courses",
+        "n|sch|public",
+        "n|col|public.member_requests.course_id",
+        "n|col|public.mentor_courses.id",
+        "e|uniqueness|public.mentor_courses.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "member_requests"
+      ],
+      "writes": [
+        "s|fk|public.member_requests.member_requests_funding_id_funding_calls_id_fk",
+        "n|fk|public.member_requests.member_requests_funding_id_funding_calls_id_fk",
+        "e|fk|public.member_requests.member_requests_funding_id_funding_calls_id_fk",
+        "n|con|public.member_requests.member_requests_funding_id_funding_calls_id_fk"
+      ],
+      "reads": [
+        "n|tbl|public.member_requests",
+        "n|sch|public",
+        "n|tbl|public.funding_calls",
+        "n|sch|public",
+        "n|col|public.member_requests.funding_id",
+        "n|col|public.funding_calls.id",
+        "e|uniqueness|public.funding_calls.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "member_resources"
+      ],
+      "writes": [
+        "s|fk|public.member_resources.member_resources_user_id_member_profiles_user_id_fk",
+        "n|fk|public.member_resources.member_resources_user_id_member_profiles_user_id_fk",
+        "e|fk|public.member_resources.member_resources_user_id_member_profiles_user_id_fk",
+        "n|con|public.member_resources.member_resources_user_id_member_profiles_user_id_fk"
+      ],
+      "reads": [
+        "n|tbl|public.member_resources",
+        "n|sch|public",
+        "n|tbl|public.member_profiles",
+        "n|sch|public",
+        "n|col|public.member_resources.user_id",
+        "n|col|public.member_profiles.user_id",
+        "e|uniqueness|public.member_profiles.user_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "member_resources"
+      ],
+      "writes": [
+        "s|fk|public.member_resources.member_resources_media_id_media_id_fk",
+        "n|fk|public.member_resources.member_resources_media_id_media_id_fk",
+        "e|fk|public.member_resources.member_resources_media_id_media_id_fk",
+        "n|con|public.member_resources.member_resources_media_id_media_id_fk"
+      ],
+      "reads": [
+        "n|tbl|public.member_resources",
+        "n|sch|public",
+        "n|tbl|public.media",
+        "n|sch|public",
+        "n|col|public.member_resources.media_id",
+        "n|col|public.media.id",
+        "e|uniqueness|public.media.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "mentor_courses"
+      ],
+      "writes": [
+        "s|fk|public.mentor_courses.mentor_courses_user_id_member_profiles_user_id_fk",
+        "n|fk|public.mentor_courses.mentor_courses_user_id_member_profiles_user_id_fk",
+        "e|fk|public.mentor_courses.mentor_courses_user_id_member_profiles_user_id_fk",
+        "n|con|public.mentor_courses.mentor_courses_user_id_member_profiles_user_id_fk"
+      ],
+      "reads": [
+        "n|tbl|public.mentor_courses",
+        "n|sch|public",
+        "n|tbl|public.member_profiles",
+        "n|sch|public",
+        "n|col|public.mentor_courses.user_id",
+        "n|col|public.member_profiles.user_id",
+        "e|uniqueness|public.member_profiles.user_id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "funding_calls",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "member_messages",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "member_requests",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "member_resources",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "mentor_courses",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "funding_calls",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "funding_calls",
+        "name": "user_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "funding_calls",
+        "name": "title",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "funding_calls",
+        "name": "description",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "''",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "funding_calls",
+        "name": "deadline",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "funding_calls",
+        "name": "link",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "funding_calls",
+        "name": "expertise_ids",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 1,
+        "default": "'{}'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "funding_calls",
+        "name": "open",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "true",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "funding_calls",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "funding_calls",
+        "name": "updated_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "member_messages",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "member_messages",
+        "name": "from_user_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "member_messages",
+        "name": "to_user_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "member_messages",
+        "name": "subject",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "member_messages",
+        "name": "body",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "member_messages",
+        "name": "read_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "member_messages",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "member_profiles",
+        "name": "citations",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "member_requests",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "member_requests",
+        "name": "kind",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "member_requests",
+        "name": "from_user_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "member_requests",
+        "name": "to_user_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "member_requests",
+        "name": "course_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "member_requests",
+        "name": "funding_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "member_requests",
+        "name": "message",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "''",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "member_requests",
+        "name": "status",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'pending'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "member_requests",
+        "name": "reply",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "member_requests",
+        "name": "responded_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "member_requests",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "member_resources",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "member_resources",
+        "name": "user_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "member_resources",
+        "name": "title",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "member_resources",
+        "name": "media_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "member_resources",
+        "name": "url",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "member_resources",
+        "name": "is_public",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "true",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "member_resources",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "mentor_courses",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "mentor_courses",
+        "name": "user_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "mentor_courses",
+        "name": "title",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "mentor_courses",
+        "name": "description",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "''",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "mentor_courses",
+        "name": "duration",
+        "type": "smallint",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "mentor_courses",
+        "name": "duration_unit",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'week'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "mentor_courses",
+        "name": "fee",
+        "type": "numeric(10,2)",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "mentor_courses",
+        "name": "currency",
+        "type": "char(3)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'GBP'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "mentor_courses",
+        "name": "active",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "true",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "mentor_courses",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "mentor_courses",
+        "name": "updated_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "funding_calls",
+        "name": "funding_calls_open_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "open",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "deadline",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "funding_calls",
+        "name": "funding_calls_user_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "user_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "member_messages",
+        "name": "member_messages_to_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "to_user_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "created_at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "member_messages",
+        "name": "member_messages_from_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "from_user_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "created_at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "member_requests",
+        "name": "member_requests_to_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "to_user_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "status",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "created_at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "member_requests",
+        "name": "member_requests_from_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "from_user_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "created_at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "member_requests",
+        "name": "member_requests_one_open_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "kind",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "from_user_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "to_user_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "coalesce(course_id, '00000000-0000-0000-0000-000000000000'::uuid)",
+            "isExpression": true,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "coalesce(funding_id, '00000000-0000-0000-0000-000000000000'::uuid)",
+            "isExpression": true,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": "status IN ('pending', 'accepted')",
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "member_resources",
+        "name": "member_resources_user_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "user_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "mentor_courses",
+        "name": "mentor_courses_user_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "user_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "funding_calls",
+        "name": "funding_calls_user_id_member_profiles_user_id_fk",
+        "nameExplicit": false,
+        "columns": [
+          "user_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "member_profiles",
+        "columnsTo": [
+          "user_id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "member_messages",
+        "name": "member_messages_from_user_id_user_id_fk",
+        "nameExplicit": false,
+        "columns": [
+          "from_user_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "user",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "member_messages",
+        "name": "member_messages_to_user_id_user_id_fk",
+        "nameExplicit": false,
+        "columns": [
+          "to_user_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "user",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "member_requests",
+        "name": "member_requests_from_user_id_user_id_fk",
+        "nameExplicit": false,
+        "columns": [
+          "from_user_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "user",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "member_requests",
+        "name": "member_requests_to_user_id_user_id_fk",
+        "nameExplicit": false,
+        "columns": [
+          "to_user_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "user",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "member_requests",
+        "name": "member_requests_course_id_mentor_courses_id_fk",
+        "nameExplicit": false,
+        "columns": [
+          "course_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "mentor_courses",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "member_requests",
+        "name": "member_requests_funding_id_funding_calls_id_fk",
+        "nameExplicit": false,
+        "columns": [
+          "funding_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "funding_calls",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "member_resources",
+        "name": "member_resources_user_id_member_profiles_user_id_fk",
+        "nameExplicit": false,
+        "columns": [
+          "user_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "member_profiles",
+        "columnsTo": [
+          "user_id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "member_resources",
+        "name": "member_resources_media_id_media_id_fk",
+        "nameExplicit": false,
+        "columns": [
+          "media_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "media",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "SET NULL",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "mentor_courses",
+        "name": "mentor_courses_user_id_member_profiles_user_id_fk",
+        "nameExplicit": false,
+        "columns": [
+          "user_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "member_profiles",
+        "columnsTo": [
+          "user_id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "funding_calls",
+        "name": "funding_calls_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "member_messages",
+        "name": "member_messages_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "member_requests",
+        "name": "member_requests_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "member_resources",
+        "name": "member_resources_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "mentor_courses",
+        "name": "mentor_courses_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "member_requests",
+        "name": "member_requests_kind_chk",
+        "value": "kind IN ('mentorship', 'course', 'funding')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "member_requests",
+        "name": "member_requests_status_chk",
+        "value": "status IN ('pending', 'accepted', 'declined', 'withdrawn')",
+        "entityType": "checks"
+      }
+    }
+  ]
+}

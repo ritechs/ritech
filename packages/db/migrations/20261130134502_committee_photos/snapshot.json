@@ -1,0 +1,47 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "a5603eef-aeb0-4469-b54d-e4c837bd47bb",
+  "prevIds": [
+    "9ce50cc4-c563-4d5b-a593-ea272a5293d2"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "conference_committee",
+        "member_photos"
+      ],
+      "writes": [
+        "s|col|public.conference_committee.member_photos",
+        "n|col|public.conference_committee.member_photos",
+        "e|col|public.conference_committee.member_photos"
+      ],
+      "reads": [
+        "n|tbl|public.conference_committee",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "conference_committee",
+        "name": "member_photos",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 1,
+        "default": "'{}'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}
