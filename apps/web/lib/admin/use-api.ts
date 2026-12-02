@@ -24,9 +24,11 @@ export function useApi<T>(path: string | null) {
   }, [path]);
 
   useEffect(() => {
-    // Deferred so the effect itself does not set state synchronously.
-    const raf = requestAnimationFrame(() => void load());
-    return () => cancelAnimationFrame(raf);
+    // Deferred so the effect itself does not set state synchronously. A task,
+    // not a frame: a tab opened in the background is never given a frame, and
+    // the page would wait on its loading state until someone looked at it.
+    const t = setTimeout(() => void load(), 0);
+    return () => clearTimeout(t);
   }, [load]);
 
   return { data, error, loading, reload: load };

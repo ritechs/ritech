@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, Copy, Download, ExternalLink, Plus } from "lucide-react";
@@ -267,6 +267,11 @@ export function ConferenceEditor({ id }: { id: string }) {
   const loaded = useApi<unknown>(isNew ? (source ? `/admin/conferences/${source}` : null) : `/admin/conferences/${id}`);
   const regs = useApi<Paged<unknown>>(isNew ? null : `/admin/conferences/${id}/registrations?pageSize=1`);
   const [form, setForm] = useState<Form | null>(isNew && !source ? EMPTY : null);
+  // The search parameters are empty on the first render and only arrive with
+  // hydration, so `source` can still be null when the state above is created
+  // and the form starts out blank. This remembers whether the copy has been
+  // put in yet, rather than trusting that the form is still empty.
+  const copied = useRef(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [saving, startSaving] = useTransition();
   const [del, setDel] = useState(false);
@@ -274,7 +279,15 @@ export function ConferenceEditor({ id }: { id: string }) {
   useEffect(() => {
     // Not requestAnimationFrame: a tab opened in the background never gets a
     // frame, and the editor would sit on its loading state until looked at.
-    if (loaded.data && !form) setForm(source ? asCopy(fromApi(loaded.data)) : fromApi(loaded.data));
+    if (!loaded.data) return;
+    if (source) {
+      if (!copied.current) {
+        copied.current = true;
+        setForm(asCopy(fromApi(loaded.data)));
+      }
+      return;
+    }
+    if (!form) setForm(fromApi(loaded.data));
   }, [loaded.data, form, source]);
 
   if (loaded.error) return <AdminPage title="Conference"><ErrorNote message={loaded.error.message} onRetry={loaded.reload} /></AdminPage>;
