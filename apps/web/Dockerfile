@@ -15,7 +15,7 @@ RUN corepack install && pnpm --filter web... install --frozen-lockfile
 COPY --chown=node:node apps/web apps/web
 COPY --chown=node:node packages/shared packages/shared
 
-ARG API_INTERNAL_URL=http://api:4000
+ARG API_INTERNAL_URL=https://api.ritechs.org
 ARG NEXT_PUBLIC_MEDIA_URL
 ARG NEXT_PUBLIC_LEGACY_ASSET_BASE
 ARG NEXT_PUBLIC_TURNSTILE_SITE_KEY
