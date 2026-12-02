@@ -16,7 +16,7 @@ export const siteConfig = {
     /** Same lock-up with the wordmark in white, for dark backgrounds. */
     onDark: "/brand/ritechs-logo-white.png",
     width: 1200,
-    height: 514,
+    height: 532,
   },
   /** Social profiles, as linked from the old ritechs.org footer. */
   social: {
