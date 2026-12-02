@@ -33,7 +33,11 @@ public/legacy/
 ritechs_db*
 information_schema*
 *localhost*.sql
+# Drizzle 1.0 keeps each migration in its own folder, so the exception has to
+# reach one level deeper than it used to. Both lines stay: the flat form covers
+# anything left from the old layout.
 !packages/db/migrations/*.sql
+!packages/db/migrations/*/migration.sql
 !packages/db/sql/roles.sql
 
 # ── AI assistant & design-tooling files (local only) ────────
