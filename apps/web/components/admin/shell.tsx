@@ -33,6 +33,14 @@ export const useAdmin = () => useContext(AdminCtx)!;
 
 type Badge = "pending" | "inbox" | "changes";
 interface NavItem { href: string; label: string; icon: React.ComponentType<{ className?: string; "aria-hidden"?: boolean }>; adminOnly?: boolean; badge?: Badge }
+
+/**
+ * What an editor may open. Everything else in the menu is an administrator's,
+ * and the API says the same — this only spares them links that would be
+ * refused. Per-area grants are the next step; until then the list is short and
+ * anything added to the menu is closed to editors unless named here.
+ */
+const EDITOR_PATHS = new Set(["/admin/conferences"]);
 const NAV: { group: string; items: NavItem[] }[] = [
   { group: "", items: [{ href: "/admin", label: "Dashboard", icon: LayoutDashboard }] },
   {
@@ -100,7 +108,7 @@ function Nav({ role, counts, onNavigate }: { role: AdminUser["role"]; counts: Co
   return (
     <nav aria-label="Admin" className="space-y-6">
       {NAV.map(({ group, items }) => {
-        const visible = items.filter((n) => !n.adminOnly || role === "admin");
+        const visible = items.filter((n) => (role === "admin" ? true : !n.adminOnly && EDITOR_PATHS.has(n.href)));
         if (!visible.length) return null;
         return (
           <div key={group || "home"}>
@@ -229,7 +237,8 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   const [state, setState] = useState<"loading" | "ready" | "forbidden" | "needs-2fa" | "error">("loading");
   const [menu, setMenu] = useState(false);
   const [signingOut, startSignOut] = useTransition();
-  const counts = useCounts(state === "ready");
+  // /admin/dashboard is administrators-only, and the counts belong to menu items editors cannot open.
+  const counts = useCounts(state === "ready" && user?.role === "admin");
   const [today] = useState(() => new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" }).format(new Date()));
 
   const load = useCallback(async () => {

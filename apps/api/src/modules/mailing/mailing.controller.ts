@@ -1,7 +1,7 @@
 import { Body, Controller, Delete, Get, Header, HttpCode, Param, Post, Put, Query } from "@nestjs/common";
 import { email, line, paragraphText, richText } from "@ritechs/shared";
 import { z } from "zod";
-import { AdminOnly, CurrentUser, Staff } from "../../auth/decorators.js";
+import { AdminOnly, CurrentUser } from "../../auth/decorators.js";
 import type { SessionUser } from "../../auth/auth.service.js";
 import { NO_STORE, listQuery, type ListQuery } from "../../common/http.js";
 import { zod } from "../../common/zod.pipe.js";
@@ -19,7 +19,7 @@ const campaignInput = z.object({
 });
 
 @Controller("admin/mailing")
-@Staff()
+@AdminOnly()
 export class MailingController {
   constructor(private readonly mailing: MailingService) {}
 

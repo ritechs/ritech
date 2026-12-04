@@ -342,7 +342,8 @@ export function ConferenceEditor({ id }: { id: string }) {
   const copyFrom = useUrlState().get("from");
   const source = isNew && copyFrom ? copyFrom : null;
   const loaded = useApi<unknown>(isNew ? (source ? `/admin/conferences/${source}` : null) : `/admin/conferences/${id}`);
-  const regs = useApi<Paged<unknown>>(isNew ? null : `/admin/conferences/${id}/registrations?pageSize=1`);
+  // Registrations are administrators-only; an editor is here for the conference's content.
+  const regs = useApi<Paged<unknown>>(isNew || me.role !== "admin" ? null : `/admin/conferences/${id}/registrations?pageSize=1`);
   const [form, setForm] = useState<Form | null>(isNew && !source ? EMPTY : null);
   // The search parameters are empty on the first render and only arrive with
   // hydration, so `source` can still be null when the state above is created
@@ -642,7 +643,7 @@ export function ConferenceEditor({ id }: { id: string }) {
           </div>
         </Panel>
 
-        {!isNew && (
+        {!isNew && me.role === "admin" && (
           <Panel title="Registrations">
             <p className="text-sm text-muted-ink">
               {regs.data ? `${regs.data.total} registration${regs.data.total === 1 ? "" : "s"} of interest.` : "Loading…"} All sign-ups are also listed under Registrations.

@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -241,6 +242,18 @@ const linkCls = "inline-flex min-h-11 items-center gap-1 rounded-sm text-sm font
 
 export function OverviewView() {
   const me = useAdmin();
+  // An editor's only section is Conferences, so /admin is not their landing page.
+  const isAdmin = me.role === "admin";
+  const router = useRouter();
+  useEffect(() => {
+    if (!isAdmin) router.replace("/admin/conferences");
+  }, [isAdmin, router]);
+  if (!isAdmin) return <AdminPage title="Conferences"><Loading /></AdminPage>;
+
+  return <Overview me={me} />;
+}
+
+function Overview({ me }: { me: ReturnType<typeof useAdmin> }) {
   const dash = useApi<Dashboard>("/admin/dashboard");
   const pending = useApi<Paged<PendingMember>>("/admin/members?status=pending&pageSize=6");
   const sec = useApi<Security>(me.role === "admin" ? "/admin/security/overview" : null);

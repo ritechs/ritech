@@ -30,8 +30,9 @@ const auditQuery = listQuery.extend({
   to: z.iso.datetime({ offset: true }).optional(),
 });
 
+/** Admin-only, apart from the upload an editor needs for a conference's images. */
 @Controller("admin")
-@Staff()
+@AdminOnly()
 export class AdminDashboardController {
   constructor(
     private readonly admin: AdminService,
@@ -44,6 +45,7 @@ export class AdminDashboardController {
 
   /** Upload an image or PDF for use in content. `purpose`: cover | logo | gallery | content | document | avatar */
   @Post("media")
+  @Staff()
   @UseInterceptors(SingleUpload("file", UPLOAD_LIMITS.documentBytes))
   upload(@UploadedFile() file: UploadedFileLike | undefined, @Body() body: Record<string, string>, @CurrentUser() u: SessionUser) {
     if (!file) throw badRequest("Choose a file to upload.", "FILE_REQUIRED");

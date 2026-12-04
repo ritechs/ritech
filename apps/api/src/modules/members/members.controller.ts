@@ -1,6 +1,6 @@
 import { Body, Controller, Delete, Get, Header, HttpCode, Param, Patch, Post, Query, Req, UploadedFile, UseInterceptors } from "@nestjs/common";
 import type { Request } from "express";
-import { AdminOnly, ApprovedMember, CurrentUser, NoImpersonation, Public, Staff } from "../../auth/decorators.js";
+import { AdminOnly, ApprovedMember, CurrentUser, NoImpersonation, Public } from "../../auth/decorators.js";
 import type { SessionUser } from "../../auth/auth.service.js";
 import { badRequest } from "../../common/errors.js";
 import { NO_STORE, PUBLIC_CACHE, slugParam } from "../../common/http.js";
@@ -89,7 +89,7 @@ export class DirectoryController {
 }
 
 @Controller("admin/members")
-@Staff()
+@AdminOnly()
 export class AdminMembersController {
   constructor(private readonly members: MembersService) {}
 

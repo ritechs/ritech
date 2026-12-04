@@ -157,8 +157,15 @@ export class PublicContentController {
 
 /* ================================== admin ================================= */
 
+/**
+ * Admin-only by default. An editor reaches only the handlers marked @Staff()
+ * below — the conferences assigned to them, and the two lists the conference
+ * form needs to fill its speaker and sponsor pickers. Anything new added here
+ * is therefore closed to editors until someone opens it deliberately, which is
+ * the safer way round.
+ */
 @Controller("admin")
-@Staff()
+@AdminOnly()
 export class AdminContentController {
   constructor(
     private readonly conferences: ConferencesService,
@@ -167,21 +174,16 @@ export class AdminContentController {
   ) {}
 
   // conferences — an editor only ever sees and saves the ones assigned to them; admins see all.
-  @Get("conferences") @Header("Cache-Control", NO_STORE)
+  @Get("conferences") @Staff() @Header("Cache-Control", NO_STORE)
   conferenceList(@Query(zod(contentListQuery)) q: z.infer<typeof contentListQuery>, @CurrentUser() u: SessionUser) { return this.conferences.list(q, false, u); }
-  @Get("conferences/:id") @Header("Cache-Control", NO_STORE)
+  @Get("conferences/:id") @Staff() @Header("Cache-Control", NO_STORE)
   async conference(@Param("id", id) i: string, @CurrentUser() u: SessionUser) {
     await this.conferences.assertMayEdit(u, i);
     return this.conferences.get(i, false);
   }
   @Post("conferences")
-  async conferenceCreate(@Body(zod(conferenceInput)) b: ConferenceInput, @CurrentUser() u: SessionUser) {
-    const saved = await this.conferences.save(b, u.id);
-    // An editor is scoped to their assignments, so one who creates a conference is assigned to it.
-    if (u.role !== "admin") await this.conferences.addEditor(saved.id, u.id, u.id);
-    return saved;
-  }
-  @Put("conferences/:id")
+  conferenceCreate(@Body(zod(conferenceInput)) b: ConferenceInput, @CurrentUser() u: SessionUser) { return this.conferences.save(b, u.id); }
+  @Put("conferences/:id") @Staff()
   async conferenceUpdate(@Param("id", id) i: string, @Body(zod(conferenceInput)) b: ConferenceInput, @CurrentUser() u: SessionUser) {
     await this.conferences.assertMayEdit(u, i);
     return this.conferences.save(b, u.id, i);
@@ -259,7 +261,8 @@ export class AdminContentController {
   async pageDelete(@Param("slug", slug) sl: string, @CurrentUser() u: SessionUser) { await this.lib.pageRemove(sl, u.id); }
 
   // organisations (partners and sponsors)
-  @Get("organisations") @Header("Cache-Control", NO_STORE)
+  /** Read-only, for the conference form's sponsor picker. */
+  @Get("organisations") @Staff() @Header("Cache-Control", NO_STORE)
   orgs(@Query(zod(listQuery)) q: ListQuery) { return this.lib.organisationList(q); }
   @Post("organisations")
   orgCreate(@Body(zod(organisationInput)) b: OrganisationInput, @CurrentUser() u: SessionUser) { return this.lib.organisationSave(b, u.id); }
@@ -269,7 +272,8 @@ export class AdminContentController {
   async orgDelete(@Param("id", id) i: string, @CurrentUser() u: SessionUser) { await this.lib.organisationRemove(i, u.id); }
 
   // speakers
-  @Get("speakers") @Header("Cache-Control", NO_STORE)
+  /** Read-only, for the conference form's speaker picker. */
+  @Get("speakers") @Staff() @Header("Cache-Control", NO_STORE)
   speakers(@Query(zod(listQuery)) q: ListQuery) { return this.lib.speakerList(q); }
   @Post("speakers")
   speakerCreate(@Body(zod(speakerInput)) b: SpeakerInput, @CurrentUser() u: SessionUser) { return this.lib.speakerSave(b, u.id); }

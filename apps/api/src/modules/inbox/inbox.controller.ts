@@ -1,7 +1,7 @@
 import { Body, Controller, Delete, Get, Header, HttpCode, Param, Patch, Post, Query } from "@nestjs/common";
 import { contactSchema, newsletterSchema, quoteRequestSchema } from "@ritechs/shared";
 import { z } from "zod";
-import { CurrentUser, Public, Staff } from "../../auth/decorators.js";
+import { AdminOnly, CurrentUser, Public } from "../../auth/decorators.js";
 import type { SessionUser } from "../../auth/auth.service.js";
 import { NO_STORE, listQuery } from "../../common/http.js";
 import { zod } from "../../common/zod.pipe.js";
@@ -33,7 +33,7 @@ export class PublicInboxController {
 const statusQuery = (values: [string, ...string[]]) => listQuery.extend({ status: z.enum(values).optional() });
 
 @Controller("admin")
-@Staff()
+@AdminOnly()
 export class AdminInboxController {
   constructor(private readonly inbox: InboxService) {}
 
