@@ -113,4 +113,20 @@ export class AdminStaffController {
   role(@Param("userId", userIdParam) userId: string, @Body(zod(z.object({ role: z.enum(["admin", "editor", "user"]) }))) b: { role: "admin" | "editor" | "user" }, @CurrentUser() u: SessionUser) {
     return this.admin.setRole(userId, b.role, u.id);
   }
+
+  /** Suspend or reinstate. Reversible, and the first thing to reach for; deleting is not. */
+  @Patch(":userId/ban")
+  ban(
+    @Param("userId", userIdParam) userId: string,
+    @Body(zod(z.object({ banned: z.boolean(), reason: line(300, 0).optional() }))) b: { banned: boolean; reason?: string },
+    @CurrentUser() u: SessionUser,
+  ) {
+    return this.admin.setStaffBan(userId, b.banned, b.reason, u.id);
+  }
+
+  @Delete(":userId")
+  @HttpCode(204)
+  async remove(@Param("userId", userIdParam) userId: string, @CurrentUser() u: SessionUser) {
+    await this.admin.removeStaff(userId, u.id);
+  }
 }

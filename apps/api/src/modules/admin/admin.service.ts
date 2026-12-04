@@ -1,12 +1,12 @@
 import { Inject, Injectable } from "@nestjs/common";
 import { schema, type Database } from "@ritechs/db";
 import { fromNodeHeaders } from "better-auth/node";
-import { and, count, desc, eq, gte, inArray, lte, sql, type SQL } from "drizzle-orm";
+import { and, count, desc, eq, gte, inArray, isNull, lte, ne, or, sql, type SQL } from "drizzle-orm";
 import { randomBytes } from "node:crypto";
 import type { IncomingHttpHeaders } from "node:http";
 import { AuthService } from "../../auth/auth.service.js";
 import { ENV, type Env } from "../../config/env.js";
-import { badRequest, forbidden, notFound } from "../../common/errors.js";
+import { badRequest, conflict, forbidden, notFound } from "../../common/errors.js";
 import { offsetOf, paged } from "../../common/http.js";
 import { currentContext } from "../../common/request-context.js";
 import { InjectDb } from "../../database/database.module.js";
@@ -243,15 +243,67 @@ export class AdminService {
     return { id: userId, role: input.role };
   }
 
+  /**
+   * Refuses an action that would leave nobody able to administer the site.
+   * Counts only other administrators who can still sign in, so banning the
+   * second-to-last admin while the last one is already banned is caught too.
+   */
+  private async assertNotLastAdmin(userId: string, role: string) {
+    if (role !== "admin") return;
+    const u = schema.user;
+    const [{ n }] = (await this.db
+      .select({ n: count() })
+      .from(u)
+      .where(and(eq(u.role, "admin"), ne(u.id, userId), or(eq(u.banned, false), isNull(u.banned))))) as [{ n: number }];
+    if (Number(n) < 1) throw forbidden("There must always be at least one administrator who can sign in.");
+  }
+
+  /**
+   * Bans or reinstates a staff account: they are signed out everywhere and
+   * cannot sign in again until reinstated. Nothing is deleted, so this is the
+   * reversible way to stop access at once — prefer it to deleting.
+   */
+  async setStaffBan(userId: string, banned: boolean, reason: string | undefined, actorId: string) {
+    if (userId === actorId) throw forbidden("You cannot suspend your own account.");
+    const u = schema.user;
+    const [target] = await this.db.select({ role: u.role, name: u.name }).from(u).where(eq(u.id, userId));
+    if (!target) throw notFound("User");
+    if (target.role !== "admin" && target.role !== "editor") throw forbidden("This is not a staff account.");
+    if (banned) await this.assertNotLastAdmin(userId, target.role);
+    await this.db
+      .update(u)
+      .set({ banned, banReason: banned ? (reason?.slice(0, 500) ?? "Suspended by an administrator") : null, banExpires: null, updatedAt: new Date() })
+      .where(eq(u.id, userId));
+    if (banned) await this.db.delete(schema.session).where(eq(schema.session.userId, userId));
+    await this.audit.record({ action: banned ? "staff.banned" : "staff.unbanned", actorId, entityType: "user", entityId: userId, metadata: { reason: reason ?? null } });
+    return { id: userId, banned };
+  }
+
+  /**
+   * Deletes a staff account outright. Refused when the person is also a member:
+   * their member profile cascades with the user row, so clearing out an old
+   * editor would silently destroy their membership, publications and requests.
+   * Changing the role to Member removes staff access and keeps all of that.
+   */
+  async removeStaff(userId: string, actorId: string) {
+    if (userId === actorId) throw forbidden("You cannot delete your own account.");
+    const u = schema.user;
+    const [target] = await this.db.select({ role: u.role }).from(u).where(eq(u.id, userId));
+    if (!target) throw notFound("User");
+    if (target.role !== "admin" && target.role !== "editor") throw forbidden("This is not a staff account.");
+    await this.assertNotLastAdmin(userId, target.role);
+    const [profile] = await this.db.select({ userId: schema.memberProfiles.userId }).from(schema.memberProfiles).where(eq(schema.memberProfiles.userId, userId)).limit(1);
+    if (profile) throw conflict("This person is also a member. Change their role to Member instead — that removes staff access and keeps their membership.", "ALSO_A_MEMBER");
+    await this.db.delete(u).where(eq(u.id, userId));
+    await this.audit.record({ action: "staff.deleted", actorId, entityType: "user", entityId: userId, metadata: { role: target.role } });
+  }
+
   async setRole(userId: string, role: "admin" | "editor" | "user", actorId: string) {
     if (userId === actorId) throw forbidden("You cannot change your own role.");
     const u = schema.user;
     const [target] = await this.db.select({ role: u.role }).from(u).where(eq(u.id, userId));
     if (!target) throw notFound("User");
-    if (target.role === "admin" && role !== "admin") {
-      const [{ n }] = (await this.db.select({ n: count() }).from(u).where(eq(u.role, "admin"))) as [{ n: number }];
-      if (Number(n) <= 1) throw forbidden("There must always be at least one administrator.");
-    }
+    if (role !== "admin") await this.assertNotLastAdmin(userId, target.role);
     await this.db.update(u).set({ role, updatedAt: new Date() }).where(eq(u.id, userId));
     await this.db.delete(schema.session).where(eq(schema.session.userId, userId));
     await this.audit.record({ action: "staff.role_changed", actorId, entityType: "user", entityId: userId, metadata: { from: target.role, to: role } });

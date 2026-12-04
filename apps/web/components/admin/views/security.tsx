@@ -277,8 +277,15 @@ export function StaffView() {
   const [password, setPassword] = useState("");
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [pending, start] = useTransition();
+  const [del, setDel] = useState<Staff | null>(null);
 
   if (me.role !== "admin") return <AdminPage title="Staff"><ErrorNote message="Only administrators can manage staff." /></AdminPage>;
+
+  async function ban(r: Staff, banned: boolean) {
+    const res = await send(`/admin/staff/${r.id}/ban`, "PATCH", { banned });
+    toast(res.ok ? "success" : "error", res.ok ? (banned ? `${r.name} is suspended and signed out.` : `${r.name} can sign in again.`) : res.message);
+    void list.reload();
+  }
 
   return (
     <AdminPage title="Staff" description="Editors manage content and members. Administrators also manage security, staff and email campaigns.">
@@ -349,10 +356,53 @@ export function StaffView() {
                     </>
                   ),
               },
+              { key: "status", header: "Status", cell: (r) => (r.banned ? <Badge tone="danger">Suspended</Badge> : <Badge tone="success">Active</Badge>) },
+              {
+                key: "actions",
+                header: "",
+                // Nobody may suspend or delete themselves; the API refuses it too.
+                cell: (r) =>
+                  r.id === me.id ? null : (
+                    <span className="flex flex-wrap justify-end gap-2">
+                      <Button type="button" variant="outline" size="sm" onClick={() => void ban(r, !r.banned)}>
+                        {r.banned ? "Reinstate" : "Suspend"}
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        className="text-destructive hover:bg-destructive-wash"
+                        onClick={() => setDel(r)}
+                      >
+                        Delete
+                      </Button>
+                    </span>
+                  ),
+              },
             ]}
           />
         )}
       </Panel>
+      <Confirm
+        open={!!del}
+        onOpenChange={(o) => !o && setDel(null)}
+        title="Delete This Staff Account?"
+        description={`${del?.name ?? ""} will be removed permanently, along with their sign-in. This cannot be undone — suspending them instead keeps the account and can be reversed.`}
+        confirmLabel="Delete Account"
+        pendingLabel="Deleting…"
+        destructive
+        onConfirm={async () => {
+          if (!del) return false;
+          const res = await send(`/admin/staff/${del.id}`, "DELETE");
+          if (!res.ok) {
+            toast("error", res.message);
+            return false;
+          }
+          setDel(null);
+          toast("success", "Staff account deleted.");
+          void list.reload();
+        }}
+      />
     </AdminPage>
   );
 }
