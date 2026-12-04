@@ -168,3 +168,6 @@ export const publicationQuery = listQuery.extend({
   area: z.enum(["ai-ml", "cybersecurity", "data-science", "software-engineering", "sustainable-technology", "emerging-technologies"]).optional(),
   featured: z.enum(["true", "false"]).optional().transform((v) => v === "true"),
 });
+
+/** Replaces the staff assigned to a conference. Ids are checked against the staff table. */
+export const conferenceEditorsInput = z.object({ userIds: z.array(z.string().min(1).max(64)).max(50) });

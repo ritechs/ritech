@@ -405,6 +405,25 @@ export const conferenceSpeakers = pgTable(
   (t) => [primaryKey({ columns: [t.conferenceId, t.speakerId] })],
 );
 
+/**
+ * Which staff may edit which conference. An admin edits every conference; an
+ * editor edits only the ones listed here, so a chair can be given their own
+ * conference without the run of the admin area. Rows go when either the
+ * conference or the staff account goes.
+ */
+export const conferenceEditors = pgTable(
+  "conference_editors",
+  {
+    conferenceId: conferenceRef(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    assignedBy: userRef("assigned_by"),
+    createdAt: createdAt(),
+  },
+  (t) => [primaryKey({ columns: [t.conferenceId, t.userId] }), index("conference_editors_user_idx").on(t.userId)],
+);
+
 export const conferenceSponsors = pgTable(
   "conference_sponsors",
   {

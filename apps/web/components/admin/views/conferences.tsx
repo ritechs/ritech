@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, useTransition } from "react";
+import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, Copy, Download, ExternalLink, Plus } from "lucide-react";
@@ -17,6 +17,83 @@ import { lines } from "@/lib/admin/text";
 import { qs, send, useApi, type Paged } from "@/lib/admin/use-api";
 import { useUrlState } from "@/lib/admin/url-state";
 import { routes } from "@/lib/site";
+
+interface StaffOption { id: string; name: string; email: string; role: string }
+
+/**
+ * Who may edit this conference. Administrators always may; an editor may only
+ * the conferences listed here, which is also all they see under Conferences.
+ * Admin-only, because letting an editor widen their own access would defeat it.
+ */
+function EditorsPanel({ conferenceId }: { conferenceId: string }) {
+  const toast = useToast();
+  const staff = useApi<StaffOption[]>("/admin/staff");
+  const assigned = useApi<{ userId: string }[]>(`/admin/conferences/${conferenceId}/editors`);
+  const [picked, setPicked] = useState<Set<string> | null>(null);
+  const [saving, setSaving] = useState(false);
+
+  const current = useMemo(() => new Set((assigned.data ?? []).map((a) => a.userId)), [assigned.data]);
+  const chosen = picked ?? current;
+  const dirty = !!picked && (picked.size !== current.size || [...picked].some((uid) => !current.has(uid)));
+
+  function toggle(uid: string) {
+    setPicked((p) => {
+      const next = new Set(p ?? current);
+      if (next.has(uid)) next.delete(uid);
+      else next.add(uid);
+      return next;
+    });
+  }
+
+  async function save() {
+    setSaving(true);
+    const res = await send(`/admin/conferences/${conferenceId}/editors`, "PUT", { userIds: [...chosen] });
+    setSaving(false);
+    if (!res.ok) return toast("error", res.message);
+    setPicked(null);
+    toast("success", "Editors updated.");
+    await assigned.reload();
+  }
+
+  const editors = (staff.data ?? []).filter((s) => s.role === "editor");
+  return (
+    <Panel title="Who Can Edit This">
+      <p className="text-sm text-muted-ink">
+        Administrators can edit every conference. An editor can only edit the conferences ticked here — and only those appear on their Conferences page.
+      </p>
+      {!staff.data || !assigned.data ? (
+        <p className="mt-3 text-sm text-faint-ink">Loading staff…</p>
+      ) : editors.length === 0 ? (
+        <Empty title="No editors yet" text="Add a staff member with the Editor role under Staff, then assign them here." />
+      ) : (
+        <ul className="mt-4 divide-y divide-rule">
+          {editors.map((s) => (
+            <li key={s.id}>
+              <label className="flex min-h-11 cursor-pointer items-center gap-3 py-2.5 text-sm">
+                <input type="checkbox" className="size-4 accent-[var(--brand)]" checked={chosen.has(s.id)} onChange={() => toggle(s.id)} />
+                <span className="min-w-0">
+                  <span className="block truncate font-medium text-ink">{s.name}</span>
+                  <span className="block truncate text-xs text-faint-ink">{s.email}</span>
+                </span>
+              </label>
+            </li>
+          ))}
+        </ul>
+      )}
+      {dirty && (
+        <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-rule pt-4">
+          <Button type="button" size="sm" disabled={saving} onClick={() => void save()}>
+            {saving && <Spinner />}
+            {saving ? "Saving…" : "Save Editors"}
+          </Button>
+          <Button type="button" variant="ghost" size="sm" disabled={saving} onClick={() => setPicked(null)}>
+            Cancel
+          </Button>
+        </div>
+      )}
+    </Panel>
+  );
+}
 
 interface ConfRow {
   id: string;
@@ -580,6 +657,8 @@ export function ConferenceEditor({ id }: { id: string }) {
             )}
           </Panel>
         )}
+
+        {!isNew && me.role === "admin" && <EditorsPanel conferenceId={id} />}
 
         <div className="sticky bottom-0 z-20 -mx-4 flex flex-wrap items-center justify-between gap-3 border-t border-rule bg-surface px-4 py-3 shadow-[0_-12px_24px_-20px_rgba(32,33,36,0.35)] sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
           {!isNew && me.role === "admin" ? (

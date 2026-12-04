@@ -4,7 +4,7 @@ import type { eventRegistrationSchema } from "@ritechs/shared";
 import { and, asc, count, desc, eq, ilike, inArray, or, sql, type SQL } from "drizzle-orm";
 import type { z } from "zod";
 import { ENV, type Env } from "../../config/env.js";
-import { conflict, notFound } from "../../common/errors.js";
+import { conflict, forbidden, notFound } from "../../common/errors.js";
 import { likeEscape, offsetOf, paged, type ListQuery } from "../../common/http.js";
 import { RevalidateService } from "../../common/revalidate.service.js";
 import { sanitizeRichText } from "../../common/sanitize.js";
@@ -16,6 +16,7 @@ import { toE164 } from "../members/members.service.js";
 import type { ConferenceInput } from "./content.schemas.js";
 
 const c = schema.conferences;
+const ce = schema.conferenceEditors;
 
 export const isUniqueViolation = (err: unknown) => (err as { code?: string; cause?: { code?: string } }).code === "23505" || (err as { cause?: { code?: string } }).cause?.code === "23505";
 
@@ -30,11 +31,75 @@ export class ConferencesService {
     private readonly mail: MailService,
   ) {}
 
-  async list(q: ListQuery & { status?: string }, publicOnly: boolean) {
+  /* ------------------------------ who may edit ----------------------------- */
+
+  /**
+   * Admins work on every conference. An editor works only on the ones an admin
+   * has assigned to them, so the list they see and the records they may change
+   * are the same set — there is no conference they can open but not save.
+   */
+  private scopedToEditor(role: string | null | undefined) {
+    return role !== "admin";
+  }
+
+  /** The ids an editor is assigned to. Admins are never asked. */
+  private async assignedIds(userId: string) {
+    const rows = await this.db.select({ id: ce.conferenceId }).from(ce).where(eq(ce.userId, userId));
+    return rows.map((r) => r.id);
+  }
+
+  /** Throws unless this user may edit this conference. */
+  async assertMayEdit(user: { id: string; role?: string | null }, conferenceId: string) {
+    if (!this.scopedToEditor(user.role)) return;
+    const [row] = await this.db.select({ userId: ce.userId }).from(ce).where(and(eq(ce.conferenceId, conferenceId), eq(ce.userId, user.id))).limit(1);
+    if (!row) throw forbidden("You are not assigned to this conference.", "NOT_ASSIGNED");
+  }
+
+  /** The staff assigned to a conference, for the admin panel. */
+  async editors(conferenceId: string) {
+    return this.db
+      .select({ userId: ce.userId, name: schema.user.name, email: schema.user.email, role: schema.user.role, createdAt: ce.createdAt })
+      .from(ce)
+      .innerJoin(schema.user, eq(schema.user.id, ce.userId))
+      .where(eq(ce.conferenceId, conferenceId))
+      .orderBy(asc(schema.user.name));
+  }
+
+  /** Keeps a conference with the editor who created it; otherwise it would vanish from their own list. */
+  async addEditor(conferenceId: string, userId: string, actorId: string) {
+    await this.db.insert(ce).values({ conferenceId, userId, assignedBy: actorId }).onConflictDoNothing();
+  }
+
+  /** Replaces the assignment list. Admin-only at the route; only staff may be assigned. */
+  async setEditors(conferenceId: string, userIds: string[], actorId: string) {
+    const [conf] = await this.db.select({ id: c.id }).from(c).where(eq(c.id, conferenceId)).limit(1);
+    if (!conf) throw notFound("Conference");
+    const wanted = [...new Set(userIds)];
+    // Silently dropping a non-staff id would look like it worked, so check and say so.
+    const staff = wanted.length
+      ? await this.db.select({ id: schema.user.id }).from(schema.user).where(and(inArray(schema.user.id, wanted), inArray(schema.user.role, ["admin", "editor"])))
+      : [];
+    if (staff.length !== wanted.length) throw conflict("Only staff accounts can be assigned to a conference.", "NOT_STAFF");
+    await this.db.transaction(async (tx) => {
+      await tx.delete(ce).where(eq(ce.conferenceId, conferenceId));
+      if (staff.length) await tx.insert(ce).values(staff.map((u) => ({ conferenceId, userId: u.id, assignedBy: actorId })));
+    });
+    await this.audit.record({ action: "conference.editors_set", actorId, entityType: "conference", entityId: conferenceId, metadata: { count: staff.length } });
+    return this.editors(conferenceId);
+  }
+
+  /** `viewer` scopes the staff list: an editor sees only the conferences assigned to them. */
+  async list(q: ListQuery & { status?: string }, publicOnly: boolean, viewer?: { id: string; role?: string | null }) {
     const where: SQL[] = [];
     if (publicOnly) where.push(eq(c.status, "published"));
     else if (q.status) where.push(eq(c.status, q.status as "draft"));
     if (q.q) where.push(or(ilike(c.title, `%${likeEscape(q.q)}%`), ilike(c.acronym, `%${likeEscape(q.q)}%`))!);
+    if (!publicOnly && viewer && this.scopedToEditor(viewer.role)) {
+      const mine = await this.assignedIds(viewer.id);
+      // No assignments means no conferences, not every conference.
+      if (!mine.length) return paged([], 0, q);
+      where.push(inArray(c.id, mine));
+    }
     const cond = where.length ? and(...where) : undefined;
     const [items, [{ total }]] = await Promise.all([
       this.db

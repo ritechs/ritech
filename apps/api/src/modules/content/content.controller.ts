@@ -9,6 +9,7 @@ import { zod } from "../../common/zod.pipe.js";
 import { ConferencesService } from "./conferences.service.js";
 import {
   albumInput,
+  conferenceEditorsInput,
   conferenceInput,
   contentListQuery,
   eventInput,
@@ -165,21 +166,47 @@ export class AdminContentController {
     private readonly lib: LibraryService,
   ) {}
 
-  // conferences
+  // conferences — an editor only ever sees and saves the ones assigned to them; admins see all.
   @Get("conferences") @Header("Cache-Control", NO_STORE)
-  conferenceList(@Query(zod(contentListQuery)) q: z.infer<typeof contentListQuery>) { return this.conferences.list(q, false); }
+  conferenceList(@Query(zod(contentListQuery)) q: z.infer<typeof contentListQuery>, @CurrentUser() u: SessionUser) { return this.conferences.list(q, false, u); }
   @Get("conferences/:id") @Header("Cache-Control", NO_STORE)
-  conference(@Param("id", id) i: string) { return this.conferences.get(i, false); }
+  async conference(@Param("id", id) i: string, @CurrentUser() u: SessionUser) {
+    await this.conferences.assertMayEdit(u, i);
+    return this.conferences.get(i, false);
+  }
   @Post("conferences")
-  conferenceCreate(@Body(zod(conferenceInput)) b: ConferenceInput, @CurrentUser() u: SessionUser) { return this.conferences.save(b, u.id); }
+  async conferenceCreate(@Body(zod(conferenceInput)) b: ConferenceInput, @CurrentUser() u: SessionUser) {
+    const saved = await this.conferences.save(b, u.id);
+    // An editor is scoped to their assignments, so one who creates a conference is assigned to it.
+    if (u.role !== "admin") await this.conferences.addEditor(saved.id, u.id, u.id);
+    return saved;
+  }
   @Put("conferences/:id")
-  conferenceUpdate(@Param("id", id) i: string, @Body(zod(conferenceInput)) b: ConferenceInput, @CurrentUser() u: SessionUser) { return this.conferences.save(b, u.id, i); }
+  async conferenceUpdate(@Param("id", id) i: string, @Body(zod(conferenceInput)) b: ConferenceInput, @CurrentUser() u: SessionUser) {
+    await this.conferences.assertMayEdit(u, i);
+    return this.conferences.save(b, u.id, i);
+  }
   @Delete("conferences/:id") @AdminOnly() @HttpCode(204)
   async conferenceDelete(@Param("id", id) i: string, @CurrentUser() u: SessionUser) { await this.conferences.remove(i, u.id); }
+
+  /** Who may edit this conference. Assigning is an administrator's decision alone. */
+  @Get("conferences/:id/editors") @AdminOnly() @Header("Cache-Control", NO_STORE)
+  conferenceEditors(@Param("id", id) i: string) { return this.conferences.editors(i); }
+  @Put("conferences/:id/editors") @AdminOnly()
+  conferenceSetEditors(@Param("id", id) i: string, @Body(zod(conferenceEditorsInput)) b: z.infer<typeof conferenceEditorsInput>, @CurrentUser() u: SessionUser) {
+    return this.conferences.setEditors(i, b.userIds, u.id);
+  }
+
   @Get("conferences/:id/registrations") @Header("Cache-Control", NO_STORE)
-  conferenceRegs(@Param("id", id) i: string, @Query(zod(listQuery)) q: ListQuery) { return this.events.registrations({ conferenceId: i }, q); }
+  async conferenceRegs(@Param("id", id) i: string, @Query(zod(listQuery)) q: ListQuery, @CurrentUser() u: SessionUser) {
+    await this.conferences.assertMayEdit(u, i);
+    return this.events.registrations({ conferenceId: i }, q);
+  }
   @Get("conferences/:id/registrations.csv")
-  async conferenceCsv(@Param("id", id) i: string, @CurrentUser() u: SessionUser, @Res() res: Response) { this.sendCsv(res, await this.events.exportCsv({ conferenceId: i }, u.id), "conference-registrations.csv"); }
+  async conferenceCsv(@Param("id", id) i: string, @CurrentUser() u: SessionUser, @Res() res: Response) {
+    await this.conferences.assertMayEdit(u, i);
+    this.sendCsv(res, await this.events.exportCsv({ conferenceId: i }, u.id), "conference-registrations.csv");
+  }
 
   // events
   @Get("events") @Header("Cache-Control", NO_STORE)
