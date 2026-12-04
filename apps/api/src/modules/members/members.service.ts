@@ -21,7 +21,7 @@ import { AuditService } from "../../security/audit.service.js";
 import { MediaService } from "../../storage/media.service.js";
 import { WorkspaceService } from "../workspace/workspace.service.js";
 import { StorageService } from "../../storage/storage.service.js";
-import type { DirectoryQuery, MemberListQuery, ProfileUpdate, ReviewInput } from "./members.schemas.js";
+import type { DirectoryQuery, MemberListQuery, MemberUpdate, ProfileUpdate, ReviewInput } from "./members.schemas.js";
 
 const p = schema.memberProfiles;
 const GENERIC_REGISTERED = {
@@ -163,11 +163,29 @@ export class MembersService {
     const [profile] = await this.db.select({ status: p.status, type: p.type }).from(p).where(eq(p.userId, userId)).limit(1);
     if (!profile) throw notFound("Member profile");
     if (profile.status === "suspended") throw forbidden("Your membership is suspended.", "MEMBERSHIP_SUSPENDED");
+    await this.writeProfile(userId, input);
+    await this.audit.record({ action: "member.profile_updated", entityType: "user", entityId: userId, metadata: { fields: Object.keys(input) } });
+    if (profile.type === "mentor") await this.revalidate.tags("mentors");
+    return this.me(userId);
+  }
+
+  /**
+   * Writes profile fields. Shared by the member's own form and the admin one,
+   * which decide between them who is allowed to call it. Nothing reachable from
+   * here touches credentials: passwords live in Better Auth's account table,
+   * which this never reads or writes.
+   */
+  private async writeProfile(userId: string, input: Omit<MemberUpdate, "featured">) {
     const { phone, expertiseIds, links, ...rest } = input;
     await this.db.transaction(async (tx) => {
       const set: Partial<typeof p.$inferInsert> = { ...rest };
       if (rest.city !== undefined) set.city = rest.city || null;
       if (rest.researchField !== undefined) set.researchField = rest.researchField || null;
+      if (rest.gender !== undefined) set.gender = rest.gender || null;
+      if (rest.membershipLabel !== undefined) set.membershipLabel = rest.membershipLabel || null;
+      if (rest.phoneE164 !== undefined) set.phoneE164 = rest.phoneE164 || null;
+      if (rest.qualification !== undefined) set.qualification = rest.qualification || null;
+      if (rest.country !== undefined) set.country = rest.country || null;
       if (links) {
         // Merge, so a form that edits only research links keeps the social ones; "" removes a link.
         const [cur] = await tx.select({ links: p.links }).from(p).where(eq(p.userId, userId));
@@ -192,9 +210,6 @@ export class MembersService {
         }
       }
     });
-    await this.audit.record({ action: "member.profile_updated", entityType: "user", entityId: userId, metadata: { fields: Object.keys(input) } });
-    if (profile.type === "mentor") await this.revalidate.tags("mentors");
-    return this.me(userId);
   }
 
   async setPhoto(userId: string, file: UploadedFileLike) {
@@ -348,12 +363,21 @@ export class MembersService {
     return { userId, status };
   }
 
-  async adminUpdate(userId: string, input: { featured?: boolean; showInDirectory?: boolean }, actorId: string) {
-    const [row] = await this.db.update(p).set(input).where(eq(p.userId, userId)).returning({ userId: p.userId });
+  /**
+   * Staff editing a member's record. Unlike the member's own form this works on
+   * a suspended account, so a record can still be corrected while access is off.
+   * Only the field names reach the audit log: the values are the member's
+   * personal details and a bio can run to pages.
+   */
+  async adminUpdate(userId: string, input: MemberUpdate, actorId: string) {
+    const { featured, ...profile } = input;
+    const [row] = await this.db.select({ type: p.type }).from(p).where(eq(p.userId, userId)).limit(1);
     if (!row) throw notFound("Member");
-    await this.audit.record({ action: "member.flags_updated", actorId, entityType: "user", entityId: userId, metadata: input });
+    if (Object.keys(profile).length) await this.writeProfile(userId, profile);
+    if (featured !== undefined) await this.db.update(p).set({ featured }).where(eq(p.userId, userId));
+    await this.audit.record({ action: "member.updated", actorId, entityType: "user", entityId: userId, metadata: { fields: Object.keys(input) } });
     await this.revalidate.tags("mentors");
-    return row;
+    return this.adminGet(userId);
   }
 
   async remove(userId: string, actorId: string) {

@@ -13,7 +13,8 @@ import {
   changeListQuery,
   changeReviewSchema,
   directoryQuery,
-  memberFlagsSchema,
+  memberUpdateSchema,
+  type MemberUpdate,
   memberListQuery,
   membershipChangeSchema,
   profileUpdateSchema,
@@ -128,8 +129,9 @@ export class AdminMembersController {
     return this.members.review(userId, body, user.id);
   }
 
+  /** Profile fields and the staff-only flags. Never credentials: see memberUpdateSchema. */
   @Patch(":userId")
-  flags(@Param("userId", zod(z.string().min(1).max(64))) userId: string, @Body(zod(memberFlagsSchema)) body: z.infer<typeof memberFlagsSchema>, @CurrentUser() user: SessionUser) {
+  update(@Param("userId", zod(z.string().min(1).max(64))) userId: string, @Body(zod(memberUpdateSchema)) body: MemberUpdate, @CurrentUser() user: SessionUser) {
     return this.members.adminUpdate(userId, body, user.id);
   }
 

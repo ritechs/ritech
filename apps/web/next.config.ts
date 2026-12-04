@@ -31,6 +31,16 @@ const legacyBlogRedirects: Record<string, string> = {
 /** NestJS API on the private network; the browser only ever talks to this site's origin. */
 const apiInternal = (process.env.API_INTERNAL_URL ?? "http://127.0.0.1:4000").replace(/\/$/, "");
 const turnstile = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ? " https://challenges.cloudflare.com" : "";
+/**
+ * Cloudflare injects its Web Analytics beacon into every HTML page of a proxied
+ * zone, so the browser refuses it unless the host is allowed. The origin is
+ * listed without a path: the real URL carries a version segment
+ * (/beacon.min.js/<hash>), and a CSP path that does not end in "/" has to match
+ * exactly. Its measurements POST to this origin's /cdn-cgi/, which connect-src
+ * 'self' already covers. Allowing it concedes nothing new — Cloudflare already
+ * terminates TLS for the whole site and can put anything in a response.
+ */
+const cloudflareBeacon = " https://static.cloudflareinsights.com";
 
 /**
  * Where images and files come from: the bucket holding the old site's uploads
@@ -52,7 +62,7 @@ const mediaSrc = mediaOrigins.join(" ");
  */
 const csp = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline'${dev ? " 'unsafe-eval'" : ""}${turnstile}`,
+  `script-src 'self' 'unsafe-inline'${dev ? " 'unsafe-eval'" : ""}${turnstile}${cloudflareBeacon}`,
   "style-src 'self' 'unsafe-inline'",
   `img-src 'self' data: blob: ${mediaSrc}`,
   `media-src 'self' ${mediaSrc}`,

@@ -27,7 +27,36 @@ export const bulkReviewSchema = z.object({
   note: richText(500).optional(),
 });
 
-export const memberFlagsSchema = z.object({ featured: z.boolean().optional(), showInDirectory: z.boolean().optional() }).refine((v) => Object.keys(v).length > 0, "Nothing to update.");
+/**
+ * What an admin may change about a member: every field the member can edit on
+ * their own profile, plus the fields only staff ever set.
+ *
+ * Deliberately absent, and not accepted even if sent:
+ *  - password — never stored on the profile and never read or written outside
+ *    Better Auth, so staff can neither see one nor set one here;
+ *  - email and role — the account owner's, changed through their own flows;
+ *  - type and status — those go through the membership-change and review
+ *    endpoints, so the audit record and the member's email are never skipped.
+ */
+export const memberUpdateSchema = profileUpdateSchema
+  .extend({
+    featured: z.boolean().optional(),
+    gender: line(40, 0).optional(),
+    /** Nullable columns the member's own form marks required; staff may clear them. */
+    qualification: line(80, 0).optional(),
+    country: countryCode.or(z.literal("")).optional(),
+    /** Shown in place of the membership type, e.g. "Advisor". */
+    membershipLabel: line(60, 0).optional(),
+    /** Stored ready-formatted; the member's own form sends country + number instead. */
+    phoneE164: z
+      .string()
+      .trim()
+      .regex(/^\+[1-9]\d{6,14}$/, "Use the international format, e.g. +8801713672876.")
+      .or(z.literal(""))
+      .optional(),
+  })
+  .refine((v) => Object.keys(v).length > 0, "Nothing to update.");
+export type MemberUpdate = z.infer<typeof memberUpdateSchema>;
 
 export const changeReviewSchema = z.object({ action: z.enum(["approve", "reject"]), note: richText(500).optional() });
 export const changeListQuery = listQuery.extend({ status: z.enum(["pending", "approved", "rejected"]).optional() });

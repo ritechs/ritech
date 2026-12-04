@@ -1,20 +1,21 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, ExternalLink } from "lucide-react";
+import { ArrowLeft, ExternalLink, Pencil } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
 import { richToPlainText } from "@ritechs/shared";
-import { RichTextArea } from "@/components/admin/form";
+import { FormGrid, RichTextArea, Select, TextInput, focusFirstError } from "@/components/admin/form";
 import { RichContent } from "@/components/page/rich-text";
 import { useAdmin } from "@/components/admin/shell";
 import { AdminPage, Badge, Confirm, DataTable, Empty, ErrorNote, Labeled, Loading, Pager, Panel, fmtDate, label, statusTone, useToast } from "@/components/admin/ui";
 import { qs, send, useApi, type Paged } from "@/lib/admin/use-api";
 import { useUrlState } from "@/lib/admin/url-state";
 import { routes } from "@/lib/site";
+import { cn } from "@/lib/utils";
 
 interface MemberRow {
   userId: string;
@@ -316,6 +317,166 @@ function Row({ k, v }: { k: string; v: React.ReactNode }) {
   );
 }
 
+const LINK_FIELDS: [string, string][] = [
+  ["orcid", "ORCID"],
+  ["scholar", "Google Scholar"],
+  ["scopus", "Scopus"],
+  ["researchgate", "ResearchGate"],
+  ["website", "Website"],
+];
+const MAX_EXPERTISE = 12;
+
+type MemberProfile = NonNullable<MemberDetail["profile"]>;
+
+/**
+ * The editable copy of a member's record. There is no password field here and
+ * the API refuses one: staff correct a member's details, they never hold the
+ * member's credentials. Membership type and status are missing on purpose too —
+ * those move through the Decision buttons, which record the change and email
+ * the member.
+ */
+function draftOf(p: MemberProfile) {
+  return {
+    firstName: p.firstName,
+    lastName: p.lastName,
+    membershipLabel: p.membershipLabel ?? "",
+    position: p.position,
+    qualification: p.qualification ?? "",
+    affiliation: p.affiliation,
+    country: p.country ?? "",
+    city: p.city ?? "",
+    phoneE164: p.phoneE164 ?? "",
+    gender: p.gender ?? "",
+    researchField: p.researchField ?? "",
+    bio: p.bio ?? "",
+    links: Object.fromEntries(LINK_FIELDS.map(([k]) => [k, p.links?.[k] ?? ""])) as Record<string, string>,
+    expertiseIds: p.expertise.map((e) => e.id).sort(),
+  };
+}
+type Draft = ReturnType<typeof draftOf>;
+
+function MemberProfileForm({ userId, profile, onCancel, onSaved }: { userId: string; profile: MemberProfile; onCancel: () => void; onSaved: () => Promise<void> }) {
+  const toast = useToast();
+  const original = useMemo(() => draftOf(profile), [profile]);
+  const [form, setForm] = useState<Draft>(original);
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [saving, setSaving] = useState(false);
+  const topics = useApi<{ id: string; name: string }[]>("/expertise");
+  const set = (patch: Partial<Draft>) => setForm((f) => ({ ...f, ...patch }));
+
+  /** Only what changed: sending the whole record would overwrite a field edited elsewhere meanwhile. */
+  function changes() {
+    const body: Record<string, unknown> = {};
+    for (const key of Object.keys(original) as (keyof Draft)[]) {
+      if (key === "links" || key === "expertiseIds") continue;
+      if (form[key] !== original[key]) body[key] = form[key];
+    }
+    if (LINK_FIELDS.some(([k]) => form.links[k] !== original.links[k])) body.links = form.links;
+    const now = [...form.expertiseIds].sort();
+    if (now.length !== original.expertiseIds.length || now.some((id, i) => id !== original.expertiseIds[i])) body.expertiseIds = now;
+    return body;
+  }
+
+  async function save() {
+    const body = changes();
+    if (!Object.keys(body).length) return onCancel();
+    setSaving(true);
+    const res = await send(`/admin/members/${userId}`, "PATCH", body);
+    setSaving(false);
+    if (!res.ok) {
+      setErrors(res.fields ?? {});
+      if (res.fields) focusFirstError(res.fields);
+      return toast("error", res.message);
+    }
+    setErrors({});
+    toast("success", "Member updated.");
+    await onSaved();
+  }
+
+  function toggleTopic(id: string) {
+    setForm((f) => {
+      if (f.expertiseIds.includes(id)) return { ...f, expertiseIds: f.expertiseIds.filter((x) => x !== id) };
+      if (f.expertiseIds.length >= MAX_EXPERTISE) return f;
+      return { ...f, expertiseIds: [...f.expertiseIds, id] };
+    });
+  }
+
+  // Keep a value the old site recorded (or anything outside the list) selectable, so saving never changes it silently.
+  const genderOptions: [string, string][] = [["", "Not recorded"], ["Male", "Male"], ["Female", "Female"]];
+  if (form.gender && !genderOptions.some(([v]) => v === form.gender)) genderOptions.push([form.gender, form.gender]);
+
+  return (
+    <form
+      onSubmit={(e) => {
+        e.preventDefault();
+        void save();
+      }}
+      className="space-y-5"
+    >
+      <FormGrid>
+        <TextInput id="firstName" label="First name" value={form.firstName} onChange={(v) => set({ firstName: v })} errors={errors} autoComplete="off" />
+        <TextInput id="lastName" label="Last name" value={form.lastName} onChange={(v) => set({ lastName: v })} errors={errors} autoComplete="off" />
+        <TextInput id="position" label="Position" value={form.position} onChange={(v) => set({ position: v })} errors={errors} />
+        <TextInput id="qualification" label="Qualification" value={form.qualification} onChange={(v) => set({ qualification: v })} errors={errors} />
+        <TextInput id="affiliation" label="Affiliation" value={form.affiliation} onChange={(v) => set({ affiliation: v })} errors={errors} className="sm:col-span-2" />
+        <TextInput id="city" label="Location" value={form.city} onChange={(v) => set({ city: v })} errors={errors} hint="Free text, e.g. Dhaka, Bangladesh" />
+        <TextInput id="country" label="Country" value={form.country} onChange={(v) => set({ country: v.toUpperCase().slice(0, 2) })} errors={errors} hint="Two-letter code, e.g. BD" maxLength={2} spellCheck={false} />
+        <TextInput id="phoneE164" label="Phone" value={form.phoneE164} onChange={(v) => set({ phoneE164: v })} errors={errors} hint="International format, e.g. +8801713672876" inputMode="tel" />
+        <Select id="gender" label="Gender" value={form.gender} onChange={(v) => set({ gender: v })} options={genderOptions} errors={errors} />
+        <TextInput id="researchField" label="Research field" value={form.researchField} onChange={(v) => set({ researchField: v })} errors={errors} />
+        <TextInput id="membershipLabel" label="Membership label" value={form.membershipLabel} onChange={(v) => set({ membershipLabel: v })} errors={errors} hint='Shown instead of the type, e.g. "Advisor"' />
+      </FormGrid>
+
+      <RichTextArea id="bio" label="Biography" value={form.bio} onChange={(v) => set({ bio: v })} errors={errors} variant="short" />
+
+      <fieldset className="min-w-0">
+        <legend className="mb-2 text-sm text-faint-ink">Links</legend>
+        <FormGrid>
+          {LINK_FIELDS.map(([key, text]) => (
+            <TextInput key={key} id={`links.${key}`} label={text} value={form.links[key] ?? ""} onChange={(v) => set({ links: { ...form.links, [key]: v } })} errors={errors} placeholder="https://…" inputMode="url" spellCheck={false} />
+          ))}
+        </FormGrid>
+      </fieldset>
+
+      <fieldset className="min-w-0">
+        <legend className="mb-2 text-sm text-faint-ink">
+          Expertise <span className="numerals-tabular">({form.expertiseIds.length}/{MAX_EXPERTISE})</span>
+        </legend>
+        {!topics.data ? (
+          <p className="text-sm text-faint-ink">Loading areas…</p>
+        ) : (
+          <div className="flex flex-wrap gap-2">
+            {topics.data.map((t) => {
+              const on = form.expertiseIds.includes(t.id);
+              return (
+                <button
+                  key={t.id}
+                  type="button"
+                  aria-pressed={on}
+                  onClick={() => toggleTopic(t.id)}
+                  className={cn("rounded-full border px-3 py-1.5 text-sm transition-colors", on ? "border-brand bg-brand text-white" : "border-rule bg-surface text-muted-ink hover:border-brand/50")}
+                >
+                  {t.name}
+                </button>
+              );
+            })}
+          </div>
+        )}
+      </fieldset>
+
+      <div className="flex flex-wrap items-center gap-2 border-t border-rule pt-4">
+        <Button type="submit" disabled={saving}>{saving ? "Saving…" : "Save Changes"}</Button>
+        <Button type="button" variant="ghost" onClick={onCancel} disabled={saving}>
+          Cancel
+        </Button>
+        <p className="w-full text-xs text-faint-ink">
+          Membership type and status are changed with the Decision buttons. Passwords are never shown here and cannot be set — ask the member to use the reset link on the sign-in page.
+        </p>
+      </div>
+    </form>
+  );
+}
+
 export function MemberDetailView({ userId }: { userId: string }) {
   const me = useAdmin();
   const router = useRouter();
@@ -324,6 +485,7 @@ export function MemberDetailView({ userId }: { userId: string }) {
   const [action, setAction] = useState<Action | null>(null);
   const [note, setNote] = useState("");
   const [del, setDel] = useState(false);
+  const [editing, setEditing] = useState(false);
 
   if (m.error) return <AdminPage title="Member"><ErrorNote message={m.error.message} onRetry={m.reload} /></AdminPage>;
   if (!m.data) return <AdminPage title="Member"><Loading /></AdminPage>;
@@ -360,9 +522,28 @@ export function MemberDetailView({ userId }: { userId: string }) {
       }
     >
       <div className="grid gap-6 lg:grid-cols-[1fr_20rem]">
-        <Panel title="Profile">
+        <Panel
+          title="Profile"
+          actions={
+            p && !editing ? (
+              <Button variant="outline" size="sm" onClick={() => setEditing(true)}>
+                <Pencil aria-hidden /> Edit
+              </Button>
+            ) : null
+          }
+        >
           {!p ? (
             <Empty title="No member profile" text="This account was created on the old site but the member never completed the registration form." />
+          ) : editing ? (
+            <MemberProfileForm
+              userId={userId}
+              profile={p}
+              onCancel={() => setEditing(false)}
+              onSaved={async () => {
+                setEditing(false);
+                await m.reload();
+              }}
+            />
           ) : (
             <dl className="divide-y divide-rule">
               <Row k="Membership" v={<span className="flex flex-wrap gap-1.5"><Badge tone="brand">{p.membershipLabel ?? label(p.type)}</Badge><Badge tone={statusTone(p.status)}>{label(p.status)}</Badge></span>} />

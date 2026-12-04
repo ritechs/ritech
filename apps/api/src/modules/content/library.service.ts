@@ -370,14 +370,16 @@ export class LibraryService {
 
   async albums(publicOnly: boolean) {
     const rows = await this.db.query.galleryAlbums.findMany({
-      where: publicOnly ? { status: "published" } : undefined,
+      // Spread rather than `where: undefined`: the staff list has no filter at all.
+      ...(publicOnly ? { where: { status: "published" as const } } : {}),
       orderBy: { takenOn: "desc", createdAt: "desc" },
       with: { items: { with: { media: true }, orderBy: { position: "asc" }, limit: 1 } },
     });
     const counts = new Map(
       (await this.db.select({ albumId: schema.galleryItems.albumId, n: count() }).from(schema.galleryItems).groupBy(schema.galleryItems.albumId)).map((r) => [r.albumId, Number(r.n)]),
     );
-    return rows.map(({ items, ...al }) => ({ ...al, photos: counts.get(al.id) ?? 0, coverUrl: this.url(items[0]?.media?.storageKey, items[0]?.legacyPath) }));
+    // An album with no photos yet has no cover; the staff list shows those, the public one cannot.
+    return rows.map(({ items, ...al }) => ({ ...al, photos: counts.get(al.id) ?? 0, coverUrl: this.url(items?.[0]?.media?.storageKey, items?.[0]?.legacyPath) }));
   }
 
   async album(slugOrId: string, publicOnly: boolean) {
@@ -386,7 +388,7 @@ export class LibraryService {
       with: { items: { with: { media: true }, orderBy: { position: "asc" } } },
     });
     if (!row) throw notFound("Album");
-    return { ...row, items: row.items.map((i) => ({ id: i.id, mediaId: i.mediaId, legacyPath: i.legacyPath, caption: i.caption, url: this.url(i.media?.storageKey, i.legacyPath), width: i.media?.width ?? null, height: i.media?.height ?? null, alt: i.media?.alt ?? i.caption ?? row.title })) };
+    return { ...row, items: (row.items ?? []).map((i) => ({ id: i.id, mediaId: i.mediaId, legacyPath: i.legacyPath, caption: i.caption, url: this.url(i.media?.storageKey, i.legacyPath), width: i.media?.width ?? null, height: i.media?.height ?? null, alt: i.media?.alt ?? i.caption ?? row.title })) };
   }
 
   async albumSave(input: AlbumInput, actorId: string, id?: string) {
