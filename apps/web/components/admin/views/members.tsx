@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
 import { richToPlainText } from "@ritechs/shared";
 import { FormGrid, RichTextArea, Select, TextInput, focusFirstError } from "@/components/admin/form";
+import { ImageField } from "@/components/admin/media";
 import { RichContent } from "@/components/page/rich-text";
 import { useAdmin } from "@/components/admin/shell";
 import { AdminPage, Badge, Confirm, DataTable, Empty, ErrorNote, Labeled, Loading, Pager, Panel, fmtDate, label, statusTone, useToast } from "@/components/admin/ui";
@@ -291,6 +292,7 @@ interface MemberDetail {
     membershipLabel: string | null;
     featured: boolean;
     showInDirectory: boolean;
+    photoId: string | null;
     photoUrl: string | null;
     reviewedAt: string | null;
     reviewNote: string | null;
@@ -351,6 +353,9 @@ function draftOf(p: MemberProfile) {
     bio: p.bio ?? "",
     links: Object.fromEntries(LINK_FIELDS.map(([k]) => [k, p.links?.[k] ?? ""])) as Record<string, string>,
     expertiseIds: p.expertise.map((e) => e.id).sort(),
+    photoId: p.photoId ?? "",
+    // Display only; the API is sent photoId. An old-site photo has a url but no id.
+    photoUrl: p.photoUrl,
   };
 }
 type Draft = ReturnType<typeof draftOf>;
@@ -368,9 +373,12 @@ function MemberProfileForm({ userId, profile, onCancel, onSaved }: { userId: str
   function changes() {
     const body: Record<string, unknown> = {};
     for (const key of Object.keys(original) as (keyof Draft)[]) {
-      if (key === "links" || key === "expertiseIds") continue;
+      if (key === "links" || key === "expertiseIds" || key === "photoUrl") continue;
       if (form[key] !== original[key]) body[key] = form[key];
     }
+    // A photo imported from the old site has a url but no id, so removing it changes
+    // neither side's photoId. Send it anyway, or the legacy path would survive the save.
+    if (!form.photoUrl && original.photoUrl) body.photoId = "";
     if (LINK_FIELDS.some(([k]) => form.links[k] !== original.links[k])) body.links = form.links;
     const now = [...form.expertiseIds].sort();
     if (now.length !== original.expertiseIds.length || now.some((id, i) => id !== original.expertiseIds[i])) body.expertiseIds = now;
@@ -413,6 +421,15 @@ function MemberProfileForm({ userId, profile, onCancel, onSaved }: { userId: str
       }}
       className="space-y-5"
     >
+      <ImageField
+        label="Photo"
+        purpose="avatar"
+        url={form.photoUrl}
+        name={`${form.firstName} ${form.lastName}`.trim()}
+        hint="JPEG, PNG, WebP or GIF. Replacing it deletes the old file."
+        onChange={({ id, url }) => set({ photoId: id ?? "", photoUrl: url })}
+      />
+
       <FormGrid>
         <TextInput id="firstName" label="First name" value={form.firstName} onChange={(v) => set({ firstName: v })} errors={errors} autoComplete="off" />
         <TextInput id="lastName" label="Last name" value={form.lastName} onChange={(v) => set({ lastName: v })} errors={errors} autoComplete="off" />

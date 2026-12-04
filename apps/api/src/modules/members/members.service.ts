@@ -370,11 +370,22 @@ export class MembersService {
    * personal details and a bio can run to pages.
    */
   async adminUpdate(userId: string, input: MemberUpdate, actorId: string) {
-    const { featured, ...profile } = input;
-    const [row] = await this.db.select({ type: p.type }).from(p).where(eq(p.userId, userId)).limit(1);
+    const { featured, photoId, ...profile } = input;
+    const [row] = await this.db
+      .select({ photoId: p.photoId, photoKey: schema.media.storageKey })
+      .from(p)
+      .leftJoin(schema.media, eq(schema.media.id, p.photoId))
+      .where(eq(p.userId, userId))
+      .limit(1);
     if (!row) throw notFound("Member");
     if (Object.keys(profile).length) await this.writeProfile(userId, profile);
     if (featured !== undefined) await this.db.update(p).set({ featured }).where(eq(p.userId, userId));
+    if (photoId !== undefined && photoId !== row.photoId) {
+      // The file is already in the media library (uploaded by the form). Setting it also
+      // drops any old-site photo path, and the file it replaces is deleted from the bucket.
+      await this.db.update(p).set({ photoId: photoId || null, legacyPhotoPath: null }).where(eq(p.userId, userId));
+      if (row.photoId && row.photoKey) await this.cleanupMedia(row.photoId, row.photoKey);
+    }
     await this.audit.record({ action: "member.updated", actorId, entityType: "user", entityId: userId, metadata: { fields: Object.keys(input) } });
     await this.revalidate.tags("mentors");
     return this.adminGet(userId);

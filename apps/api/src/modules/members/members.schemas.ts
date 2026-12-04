@@ -47,6 +47,8 @@ export const memberUpdateSchema = profileUpdateSchema
     country: countryCode.or(z.literal("")).optional(),
     /** Shown in place of the membership type, e.g. "Advisor". */
     membershipLabel: line(60, 0).optional(),
+    /** A media id already uploaded to the library; "" removes the photo. */
+    photoId: z.uuid().or(z.literal("")).optional(),
     /** Stored ready-formatted; the member's own form sends country + number instead. */
     phoneE164: z
       .string()
