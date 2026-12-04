@@ -22,7 +22,14 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: PageProps<"/conferences/[slug]">): Promise<Metadata> {
   const c = await getConferencePage(decodeURIComponent((await params).slug));
-  return c ? { title: `${c.acronym} — ${c.title}`, description: richExcerpt(c.summary ?? c.objective ?? c.details.aboutHtml, 155) } : { title: "Conference not found" };
+  if (!c) return { title: "Conference not found" };
+  const url = routes.conference(c.slug);
+  return {
+    title: `${c.acronym} — ${c.title}`,
+    description: richExcerpt(c.summary ?? c.objective ?? c.details.aboutHtml, 155),
+    alternates: { canonical: url },
+    openGraph: { url, type: "article" },
+  };
 }
 
 const plain = (html?: string) => (html ?? "").replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();

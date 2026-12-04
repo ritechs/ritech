@@ -23,6 +23,8 @@ import { getFeaturedConference } from "@/lib/server/content";
 import { siteConfig } from "@/lib/site";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+  openGraph: { url: "/" },
   title: { absolute: `${siteConfig.shortName} | Research, Innovation, Technology & Solution` },
   description:
     "RiTECHS connects researchers, scholars and innovators through publications, international conferences, mentorship and research training.",

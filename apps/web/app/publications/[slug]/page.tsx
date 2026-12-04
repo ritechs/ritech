@@ -21,7 +21,8 @@ export async function generateMetadata({ params }: PageProps<"/publications/[slu
   const { slug } = await params;
   const p = await getPublicationBySlug(slug);
   if (!p) return { title: "Publication not found" };
-  return { title: p.title, description: richExcerpt(p.abstract, 155) };
+  const url = routes.publication(p.slug);
+  return { title: p.title, description: richExcerpt(p.abstract, 155), alternates: { canonical: url }, openGraph: { url, type: "article" } };
 }
 
 async function PublicationPageContent({ params }: { params: PageProps<"/publications/[slug]">["params"] }) {

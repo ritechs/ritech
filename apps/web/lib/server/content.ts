@@ -87,6 +87,24 @@ const fromApiMentor = (m: ApiMentor): Mentor => ({
   source: "verified",
 });
 
+/**
+ * Every page of a paged endpoint, not just the first. Listings feed the site
+ * map, so stopping at one page quietly hides everything past it — the records
+ * exist and are reachable, but nothing links to them. The cap is a guard
+ * against a runaway loop, not an expected limit.
+ */
+async function allPages<T>(path: string, pageSize = 100, maxPages = 50): Promise<T[]> {
+  const out: T[] = [];
+  const join = path.includes("?") ? "&" : "?";
+  for (let page = 1; page <= maxPages; page++) {
+    const res = await load<{ items: T[]; pages?: number }>(`${path}${join}pageSize=${pageSize}&page=${page}`, { items: [] });
+    out.push(...res.items);
+    // `pages` when the endpoint reports it; otherwise a short page means the end.
+    if (res.pages ? page >= res.pages : res.items.length < pageSize) break;
+  }
+  return out;
+}
+
 export async function getMentors(): Promise<Mentor[]> {
   "use cache";
   cacheTag("mentors");
@@ -146,8 +164,7 @@ export async function getNews(): Promise<NewsArticle[]> {
   "use cache";
   cacheTag("news");
   cacheLife("hours");
-  const res = await load<{ items: ApiNews[] }>("/news?pageSize=100", { items: [] });
-  return res.items.map(fromApiNews);
+  return (await allPages<ApiNews>("/news")).map(fromApiNews);
 }
 
 export async function getNewsArticle(slug: string): Promise<NewsArticle | undefined> {
@@ -290,11 +307,8 @@ export async function getConferences(): Promise<Conference[]> {
   "use cache";
   cacheTag("conferences");
   cacheLife("hours");
-  const res = await load<{ items: { slug: string; acronym: string; title: string; location: string | null; mode: string; startDate: string | null; endDate: string | null; externalUrl: string | null; featured: boolean; spotlightOrder: number | null; coverUrl: string | null }[] }>(
-    "/conferences?pageSize=100",
-    { items: [] },
-  );
-  return res.items.map((c) => ({
+  const items = await allPages<{ slug: string; acronym: string; title: string; location: string | null; mode: string; startDate: string | null; endDate: string | null; externalUrl: string | null; featured: boolean; spotlightOrder: number | null; coverUrl: string | null }>("/conferences");
+  return items.map((c) => ({
     slug: c.slug,
     acronym: c.acronym,
     title: c.title,

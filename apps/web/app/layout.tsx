@@ -73,7 +73,6 @@ export const metadata: Metadata = {
     siteName: siteConfig.shortName,
     title: `${siteConfig.shortName} — ${siteConfig.name}`,
     description: siteConfig.description,
-    url: "/",
     locale: "en_US",
   },
   twitter: {
@@ -81,7 +80,9 @@ export const metadata: Metadata = {
     title: `${siteConfig.shortName} — ${siteConfig.name}`,
     description: siteConfig.description,
   },
-  alternates: { canonical: "/" },
+  // No canonical here on purpose: metadata is inherited, so a value set on the
+  // root layout makes every page in the site declare itself the homepage.
+  // Each indexable route sets its own; the rest self-canonicalise.
 };
 
 export const viewport: Viewport = {

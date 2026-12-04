@@ -13,7 +13,10 @@ export async function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }: PageProps<"/pages/[slug]">): Promise<Metadata> {
-  return managedMetadata((await params).slug, { title: "Page not found" });
+  const { slug } = await params;
+  const meta = await managedMetadata(slug, { title: "Page not found" });
+  const url = `/pages/${encodeURIComponent(slug)}`;
+  return { ...meta, alternates: { canonical: url }, openGraph: { url, type: "article" } };
 }
 
 async function CustomPage({ params }: { params: PageProps<"/pages/[slug]">["params"] }) {

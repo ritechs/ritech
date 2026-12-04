@@ -9,6 +9,8 @@ import { getMentors } from "@/lib/server/content";
 import { routes } from "@/lib/site";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/mentorship" },
+  openGraph: { url: "/mentorship" },
   title: "Mentorship",
   description: "Find a RiTECHS research mentor, or join as a mentor to support early-career researchers.",
 };

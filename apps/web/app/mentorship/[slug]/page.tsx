@@ -40,7 +40,14 @@ function LinkRow({ title, labels, links }: { title: string; labels: Record<strin
 
 export async function generateMetadata({ params }: PageProps<"/mentorship/[slug]">): Promise<Metadata> {
   const m = await getMentorBySlug((await params).slug);
-  return m ? { title: `${m.name} — Mentor`, description: m.bio ? richExcerpt(m.bio, 155) : `${m.role}, ${m.organisation}` } : { title: "Mentor not found" };
+  if (!m) return { title: "Mentor not found" };
+  const url = routes.mentor(m.slug);
+  return {
+    title: `${m.name} — Mentor`,
+    description: m.bio ? richExcerpt(m.bio, 155) : `${m.role}, ${m.organisation}`,
+    alternates: { canonical: url },
+    openGraph: { url, type: "profile" },
+  };
 }
 
 async function MentorPageContent({ params }: { params: PageProps<"/mentorship/[slug]">["params"] }) {

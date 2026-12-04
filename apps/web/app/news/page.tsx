@@ -7,7 +7,9 @@ import { getNews } from "@/lib/server/content";
 import { routes } from "@/lib/site";
 import { formatPublicationDate } from "@/lib/utils";
 
-export const metadata: Metadata = { title: "News & Insights", description: "News, seminars, webinars and conference reports from RiTECHS." };
+export const metadata: Metadata = {
+  alternates: { canonical: "/news" },
+  openGraph: { url: "/news" }, title: "News & Insights", description: "News, seminars, webinars and conference reports from RiTECHS." };
 
 export default async function NewsPage() {
   const news = await getNews();

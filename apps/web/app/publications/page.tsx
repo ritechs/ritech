@@ -6,6 +6,8 @@ import { getAllPublications } from "@/lib/api/publications";
 import { routes } from "@/lib/site";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/publications" },
+  openGraph: { url: "/publications" },
   title: "Publications",
   description: "Browse research papers published through RiTECHS journals and conferences, filtered by research area.",
 };

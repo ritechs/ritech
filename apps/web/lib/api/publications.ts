@@ -33,7 +33,14 @@ export async function getAllPublications(): Promise<Publication[]> {
   "use cache";
   cacheTag("publications");
   cacheLife("hours");
-  return list("/publications?pageSize=100");
+  // Every page: this feeds the publications index and the site map.
+  const out: Publication[] = [];
+  for (let page = 1; page <= 50; page++) {
+    const items = await list(`/publications?pageSize=100&page=${page}`);
+    out.push(...items);
+    if (items.length < 100) break;
+  }
+  return out;
 }
 
 export async function getPublicationBySlug(slug: string): Promise<Publication | undefined> {

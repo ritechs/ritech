@@ -8,6 +8,8 @@ import { conferenceServices } from "@/lib/content/programmes";
 import { getToday } from "@/lib/today";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/conference" },
+  openGraph: { url: "/conference" },
   title: "Conferences",
   description: "International conferences hosted and co-organised by RiTECHS since 2021, including the ITSS-IoE, ICETCS and AIoT-RSE series.",
 };

@@ -6,7 +6,9 @@ import { LegacyImage } from "@/components/media/legacy-image";
 import { getGallery } from "@/lib/server/content";
 import { sectionLinks } from "@/lib/site";
 
-export const metadata: Metadata = { title: "Gallery", description: "Photographs from RiTECHS conferences and events." };
+export const metadata: Metadata = {
+  alternates: { canonical: "/gallery" },
+  openGraph: { url: "/gallery" }, title: "Gallery", description: "Photographs from RiTECHS conferences and events." };
 
 export default async function GalleryPage() {
   const albums = (await getGallery()).filter((a) => a.photos.length);

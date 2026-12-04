@@ -18,7 +18,9 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps<"/news/[slug]">): Promise<Metadata> {
   const { slug } = await params;
   const a = await getNewsArticle(slug);
-  return a ? { title: a.title, description: richExcerpt(a.excerpt, 160) } : { title: "Article not found" };
+  if (!a) return { title: "Article not found" };
+  const url = routes.newsArticle(a.slug);
+  return { title: a.title, description: richExcerpt(a.excerpt, 160), alternates: { canonical: url }, openGraph: { url, type: "article" } };
 }
 
 async function NewsArticlePageContent({ params }: { params: PageProps<"/news/[slug]">["params"] }) {
