@@ -47,6 +47,7 @@ export const primaryNav: NavItem[] = [
       { label: "Mission & Vision", href: "/mission" },
       { label: "Core Value", href: "/corevalue" },
       { label: "Goal", href: "/future-goal" },
+      { label: "Success Stories", href: "/success-stories" },
       { label: "Procedure", href: "/procedure" },
       { label: "Team", href: "/team" },
     ],
