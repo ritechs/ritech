@@ -3,7 +3,6 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { managedMetadata } from "@/components/page/managed-page";
 import { getManagedPage } from "@/lib/server/content";
-import Image from "next/image";
 import { richToPlainText } from "@ritechs/shared";
 import { RichText } from "@/components/page/rich-text";
 import { PageBody, Prose, SectionNav, LinkCard, SectionTitle } from "@/components/page/content";
@@ -60,23 +59,34 @@ export default async function AboutPage() {
 
   return (
     <main id="main" className="flex-1">
-      <header className="border-b border-rule bg-[#f6f3eb]">
-        <div className="container-site grid items-center gap-10 py-12 md:py-16 lg:grid-cols-[1fr_0.95fr] lg:gap-16 lg:py-20">
-          <div>
-            <nav aria-label="Breadcrumb" className="mb-8 flex items-center gap-3 text-sm text-muted-ink">
-              <Link href="/" className="hover:underline">Home</Link><span aria-hidden>/</span><span aria-current="page">About</span>
-            </nav>
-            <h1 className="font-serif text-5xl leading-[1.04] tracking-tight text-brand-deep sm:text-6xl lg:text-7xl">{edited?.title ?? about.title}</h1>
-            <p className="mt-6 max-w-[42ch] text-lg leading-relaxed text-ink/85 md:text-xl">
-              {edited?.intro ? richToPlainText(edited.intro) : "We bring researchers, students and industry partners together to share knowledge and put research into practice."}
-            </p>
-            <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-rule-strong pt-4 text-sm font-medium text-brand">
-              <span>Established in 2021</span><span aria-hidden className="h-1 w-1 rounded-full bg-highlight" /><span>United Kingdom</span>
+      <header className="bg-brand-deep text-white">
+        <div className="container-site pt-7 pb-12 md:pt-9 md:pb-16">
+          <nav aria-label="Breadcrumb" className="flex items-center gap-3 text-sm text-white/75">
+            <Link href="/" className="hover:underline">Home</Link>
+            <span aria-hidden className="text-white/40">/</span>
+            <span aria-current="page">About</span>
+          </nav>
+          <div className="mt-10 grid gap-8 md:mt-14 md:grid-cols-[1fr_1fr] md:items-start md:gap-14 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-2 motion-safe:duration-500">
+            <div>
+              <h1 className="font-serif text-5xl leading-tight tracking-tight text-balance sm:text-6xl lg:text-7xl">{edited?.title ?? about.title}</h1>
+              <div aria-hidden className="mt-5 h-1 w-14 bg-highlight" />
+            </div>
+            <div>
+              <p className="max-w-[42ch] text-lg leading-relaxed text-white/90 md:text-xl">
+                {edited?.intro ? richToPlainText(edited.intro) : "We bring researchers, students and industry partners together to share knowledge and put research into practice."}
+              </p>
+              <dl className="mt-7 flex flex-wrap gap-x-10 gap-y-4 border-t border-white/20 pt-5">
+                <div>
+                  <dt className="text-sm text-white/70">Established</dt>
+                  <dd className="mt-1 font-serif text-2xl">2021</dd>
+                </div>
+                <div>
+                  <dt className="text-sm text-white/70">Based in</dt>
+                  <dd className="mt-1 font-serif text-2xl">United Kingdom</dd>
+                </div>
+              </dl>
             </div>
           </div>
-          <figure className="overflow-hidden rounded-tl-[3rem] border-b-[6px] border-highlight bg-brand-deep shadow-lg">
-            <Image src="/images/ritechs-workshop.jpg" width={1536} height={978} sizes="(min-width: 1024px) 45vw, 90vw" alt="Participants facing a panel at a RiTECHS research gathering" className="aspect-[3/2] w-full object-cover" />
-          </figure>
         </div>
       </header>
 
