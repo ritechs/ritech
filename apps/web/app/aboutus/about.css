@@ -1,0 +1,185 @@
+.about-network {
+  background-color: #101d2e;
+  background-image:
+    radial-gradient(ellipse at 50% 10%, rgb(56 189 248 / 17%), transparent 64%),
+    linear-gradient(rgb(186 230 253 / 5%) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(186 230 253 / 5%) 1px, transparent 1px);
+  background-size: auto, 24px 24px, 24px 24px;
+}
+
+.about-network-hub {
+  box-shadow: 0 0 0 4px rgb(125 211 252 / 8%), 0 0 38px rgb(56 189 248 / 16%);
+}
+
+.about-network-connectors {
+  position: relative;
+  height: 1.5rem;
+  color: #67afcc;
+}
+
+.about-network-connectors span {
+  position: absolute;
+  inset: 0;
+  margin-inline: auto;
+  width: 1px;
+  background: currentColor;
+}
+
+.about-network-node {
+  position: relative;
+}
+
+.about-network-node::before {
+  position: absolute;
+  top: -4px;
+  left: calc(50% - 3px);
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #bae6fd;
+  box-shadow: 0 0 10px rgb(125 211 252 / 55%);
+  content: "";
+}
+
+@media (width < 48rem) {
+  .about-network-hub {
+    margin-inline: 0;
+  }
+
+  .about-network-connectors span {
+    inset-inline: 0.75rem auto;
+  }
+
+  .about-network ul {
+    position: relative;
+    padding-inline-start: 1.75rem;
+  }
+
+  .about-network ul::before {
+    position: absolute;
+    inset-block: 0 1.25rem;
+    inset-inline-start: 0.75rem;
+    width: 1px;
+    background: #67afcc;
+    content: "";
+  }
+
+  .about-network-node::before {
+    top: 1.25rem;
+    left: -4px;
+  }
+
+  .about-network-node::after {
+    position: absolute;
+    top: calc(1.25rem + 2px);
+    right: 100%;
+    width: 1rem;
+    height: 1px;
+    background: #67afcc;
+    content: "";
+  }
+}
+
+@media (width >= 48rem) {
+  .about-network-connectors {
+    height: 3.75rem;
+  }
+
+  .about-network-connectors::before {
+    position: absolute;
+    inset: 50% calc(100% / 6) 0;
+    border: 1px solid currentColor;
+    border-bottom: 0;
+    border-radius: 10px 10px 0 0;
+    content: "";
+  }
+
+  .about-network-connectors::after {
+    position: absolute;
+    top: 50%;
+    left: calc(100% / 6);
+    width: calc(200% / 3);
+    height: 1px;
+    opacity: 0;
+    background: linear-gradient(90deg, transparent 5%, #bae6fd 50%, transparent 95%);
+    background-size: 50% 100%;
+    background-repeat: no-repeat;
+    content: "";
+  }
+}
+
+.about-step {
+  padding: clamp(1.125rem, 3vw, 1.75rem);
+  border: 1px solid var(--rule);
+  border-radius: 0.875rem;
+  background: var(--surface);
+}
+
+.about-step-collaboration {
+  border-color: #bbd6e9;
+  background: #edf5fb;
+}
+
+.about-step-header {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.about-step-number {
+  display: grid;
+  width: 2.25rem;
+  height: 2.25rem;
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: 50%;
+  background: #dcecf8;
+  color: #164a69;
+  font-size: 0.75rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.about-step-collaboration .about-step-number {
+  background: #164a69;
+  color: white;
+}
+
+@media (width >= 64rem) {
+  .about-steps {
+    position: relative;
+  }
+
+  .about-steps::before {
+    position: absolute;
+    top: 2.875rem;
+    inset-inline: 2rem;
+    height: 1px;
+    background: #8cb4cc;
+    content: "";
+  }
+
+  .about-step {
+    position: relative;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .about-network[data-shown] .about-network-connectors::after {
+    animation: about-network-signal 1.8s 300ms ease-in-out both;
+  }
+}
+
+@keyframes about-network-signal {
+  0% {
+    opacity: 0;
+    background-position: left;
+  }
+  25%, 65% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    background-position: right;
+  }
+}
