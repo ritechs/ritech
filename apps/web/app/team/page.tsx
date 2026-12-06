@@ -5,7 +5,6 @@ import { PageHeader } from "@/components/page/page-header";
 import { PageBody, SectionNav } from "@/components/page/content";
 import { LegacyImage } from "@/components/media/legacy-image";
 import { RichContent } from "@/components/page/rich-text";
-import { Empty } from "@/components/page/empty";
 import { sectionLinks } from "@/lib/site";
 import { initials } from "@/lib/utils";
 
@@ -29,7 +28,7 @@ export default async function TeamPage() {
       <PageHeader title="Team" crumbs={CRUMBS} />
       <PageBody aside={<SectionNav title="About" links={sectionLinks("About")} current="/team" />}>
         {team.length === 0 ? (
-          <Empty title="No one listed yet" text="The team page is being prepared." />
+          <p className="text-muted-ink">This page is being prepared.</p>
         ) : (
           <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
             {team.map((m) => (
