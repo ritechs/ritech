@@ -68,6 +68,7 @@ const NAV: { group: string; items: NavItem[] }[] = [
       { href: "/admin/publications", label: "Publications", icon: BookOpen },
       { href: "/admin/gallery", label: "Gallery", icon: Images },
       { href: "/admin/pages", label: "Website Pages", icon: FileText },
+      { href: "/admin/team", label: "Team", icon: CircleUser },
     ],
   },
   {

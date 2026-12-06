@@ -133,6 +133,19 @@ export const speakerInput = z.object({
 });
 export type SpeakerInput = z.infer<typeof speakerInput>;
 
+/** A person on the /team page. */
+export const teamMemberInput = z.object({
+  name: line(200),
+  role: line(200),
+  /** Free text, as published: "2021 – Present". */
+  since: line(100).nullable().optional(),
+  bio: richText(2000).nullable().optional(),
+  photoId: mediaId,
+  position: z.number().int().min(0).max(999).optional(),
+  status: z.enum(["draft", "published"]).optional(),
+});
+export type TeamMemberInput = z.infer<typeof teamMemberInput>;
+
 export const publicationInput = z.object({
   slug,
   title: line(400),

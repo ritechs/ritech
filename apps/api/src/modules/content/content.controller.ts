@@ -24,6 +24,7 @@ import {
   publicationInput,
   publicationQuery,
   speakerInput,
+  teamMemberInput,
   type AlbumInput,
   type ConferenceInput,
   type EventInput,
@@ -31,6 +32,7 @@ import {
   type OrganisationInput,
   type PageInput,
   type PublicationInput,
+  type TeamMemberInput,
   type SpeakerInput,
 } from "./content.schemas.js";
 import { EventsService } from "./events.service.js";
@@ -140,6 +142,12 @@ export class PublicContentController {
   @Header("Cache-Control", PUBLIC_CACHE)
   expertise() {
     return this.lib.expertiseList(true);
+  }
+
+  @Get("team")
+  @Header("Cache-Control", PUBLIC_CACHE)
+  team() {
+    return this.lib.teamList(true);
   }
 
   @Get("gallery")
@@ -313,6 +321,16 @@ export class AdminContentController {
   lookupUpdate(@Param("id", id) i: string, @Body(zod(lookupInput)) b: LookupInput, @CurrentUser() u: SessionUser) { return this.lib.lookupSave(b, u.id, i); }
   @Delete("lookups/:id") @HttpCode(204)
   async lookupDelete(@Param("id", id) i: string, @CurrentUser() u: SessionUser) { await this.lib.lookupRemove(i, u.id); }
+
+  // team (the About > Team page)
+  @Get("team") @Header("Cache-Control", NO_STORE)
+  teamList() { return this.lib.teamList(false); }
+  @Post("team")
+  teamCreate(@Body(zod(teamMemberInput)) b: TeamMemberInput, @CurrentUser() u: SessionUser) { return this.lib.teamSave(b, u.id); }
+  @Put("team/:id")
+  teamUpdate(@Param("id", id) i: string, @Body(zod(teamMemberInput)) b: TeamMemberInput, @CurrentUser() u: SessionUser) { return this.lib.teamSave(b, u.id, i); }
+  @Delete("team/:id") @HttpCode(204)
+  async teamDelete(@Param("id", id) i: string, @CurrentUser() u: SessionUser) { await this.lib.teamRemove(i, u.id); }
 
   // gallery
   @Get("gallery") @Header("Cache-Control", NO_STORE)

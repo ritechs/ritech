@@ -496,6 +496,23 @@ export async function getManagedPage(slug: string): Promise<ManagedPageData | un
 }
 
 /** Published pages created in the admin (not built into the website), for /pages/<slug>. */
+export interface TeamMember {
+  id: string;
+  name: string;
+  role: string;
+  since: string | null;
+  bio: string | null;
+  photoUrl: string | null;
+}
+
+/** The people on /team, in the order staff set. */
+export async function getTeam(): Promise<TeamMember[]> {
+  "use cache";
+  cacheTag("team");
+  cacheLife("hours");
+  return load<TeamMember[]>("/team", []);
+}
+
 export async function getCustomPages(): Promise<{ slug: string; title: string }[]> {
   "use cache";
   cacheTag("pages");

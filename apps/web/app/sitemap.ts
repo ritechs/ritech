@@ -37,7 +37,7 @@ const STATIC_ROUTES: [path: string, priority: number, changeFrequency: MetadataR
   ["/future-goal", 0.5, "yearly"],
   ["/why-join", 0.5, "yearly"],
   ["/benefits", 0.5, "yearly"],
-  ["/employees", 0.5, "monthly"],
+  ["/team", 0.5, "monthly"],
   ["/solutions", 0.5, "yearly"],
   ["/procedure", 0.5, "yearly"],
   ["/subscription", 0.5, "monthly"],

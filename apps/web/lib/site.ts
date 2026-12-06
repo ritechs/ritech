@@ -48,7 +48,7 @@ export const primaryNav: NavItem[] = [
       { label: "Core Value", href: "/corevalue" },
       { label: "Future Goal", href: "/future-goal" },
       { label: "Procedure", href: "/procedure" },
-      { label: "Employees", href: "/employees" },
+      { label: "Team", href: "/team" },
     ],
   },
   {

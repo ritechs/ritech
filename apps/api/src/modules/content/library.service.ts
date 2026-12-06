@@ -15,7 +15,7 @@ import { InjectDb } from "../../database/database.module.js";
 import { AuditService } from "../../security/audit.service.js";
 import { StorageService } from "../../storage/storage.service.js";
 import { isUniqueViolation } from "./conferences.service.js";
-import type { AlbumInput, LookupInput, NewsInput, OrganisationInput, PageInput, PublicationInput, SpeakerInput } from "./content.schemas.js";
+import type { AlbumInput, LookupInput, NewsInput, OrganisationInput, PageInput, PublicationInput, SpeakerInput, TeamMemberInput } from "./content.schemas.js";
 
 const total = (p: Promise<unknown>) => p as Promise<[{ total: number }]>;
 const isId = (v: string) => /^[0-9a-f-]{36}$/i.test(v);
@@ -240,6 +240,47 @@ export class LibraryService {
     if (!row) throw notFound("Speaker");
     await this.audit.record({ action: "speaker.deleted", actorId, entityType: "speaker", entityId: id });
     await this.revalidate.tags("conferences", "events");
+  }
+
+  /* --------------------------------- team ---------------------------------- */
+
+  /**
+   * The people on /team. `publicOnly` hides drafts; staff see everything so a
+   * member can be prepared before they appear.
+   */
+  async teamList(publicOnly: boolean) {
+    const t = schema.teamMembers;
+    const rows = await this.db
+      .select({ member: t, photoKey: schema.media.storageKey })
+      .from(t)
+      .leftJoin(schema.media, eq(schema.media.id, t.photoId))
+      .where(publicOnly ? eq(t.status, "published") : undefined)
+      .orderBy(asc(t.position), asc(t.createdAt));
+    return rows.map(({ member, photoKey }) => ({ ...member, photoUrl: this.url(photoKey) }));
+  }
+
+  async teamSave(input: TeamMemberInput, actorId: string, id?: string) {
+    const t = schema.teamMembers;
+    const row = await this.guard(async () => {
+      if (id) {
+        const [r] = await this.db.update(t).set({ ...input, updatedAt: new Date() }).where(eq(t.id, id)).returning();
+        if (!r) throw notFound("Team member");
+        return r;
+      }
+      const [r] = await this.db.insert(t).values(input).returning();
+      return r!;
+    }, "team member");
+    await this.audit.record({ action: id ? "team.updated" : "team.created", actorId, entityType: "team", entityId: row.id });
+    await this.revalidate.tags("team");
+    return row;
+  }
+
+  async teamRemove(id: string, actorId: string) {
+    const t = schema.teamMembers;
+    const [row] = await this.db.delete(t).where(eq(t.id, id)).returning({ id: t.id });
+    if (!row) throw notFound("Team member");
+    await this.audit.record({ action: "team.deleted", actorId, entityType: "team", entityId: id });
+    await this.revalidate.tags("team");
   }
 
   /* ------------------------------ publications ----------------------------- */

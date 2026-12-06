@@ -223,6 +223,27 @@ export const speakers = pgTable("speakers", {
   updatedAt: updatedAt(),
 });
 
+/**
+ * The people shown on /team (the old site called the page Employees).
+ * Ordered by `position`, lowest first; drafts stay off the public page.
+ */
+export const teamMembers = pgTable("team_members", {
+  id: id(),
+  name: text("name").notNull(),
+  /** Their title here, e.g. "Director". */
+  role: text("role").notNull(),
+  /** Free text, as published: "2021 – Present". */
+  since: text("since"),
+  bio: text("bio"),
+  photoId: mediaRef("photo_id"),
+  // Inline rather than position(): that helper is declared further down the file,
+  // and these table definitions run as the module loads.
+  position: smallint("position").notNull().default(0),
+  status: publishStatus("status").notNull().default("published"),
+  createdAt: createdAt(),
+  updatedAt: updatedAt(),
+});
+
 /** Universities, publishers and companies: partners on the homepage and/or conference sponsors. */
 export const organisations = pgTable(
   "organisations",
