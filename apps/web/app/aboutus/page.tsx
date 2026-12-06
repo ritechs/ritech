@@ -1,15 +1,17 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { ManagedPage, managedMetadata } from "@/components/page/managed-page";
+import { managedMetadata } from "@/components/page/managed-page";
 import { getManagedPage } from "@/lib/server/content";
-import { PageHeader } from "@/components/page/page-header";
+import Image from "next/image";
+import { richToPlainText } from "@ritechs/shared";
+import { RichText } from "@/components/page/rich-text";
 import { PageBody, Prose, SectionNav, LinkCard, SectionTitle } from "@/components/page/content";
 import { Button } from "@/components/ui/button";
 import { about, missionVision } from "@/lib/content/organisation";
 import { sectionLinks, routes } from "@/lib/site";
 
-const CRUMBS = [{ label: "Home", href: "/" }, { label: "About" }];
+
 const designedMetadata: Metadata = { title: "About", description: about.paragraphs[0]!.slice(0, 155) };
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -54,31 +56,49 @@ function Eyebrow({ children, onDark = false }: { children: React.ReactNode; onDa
 
 export default async function AboutPage() {
   const edited = await getManagedPage("aboutus");
-  if (edited) return <ManagedPage page={edited} crumbs={CRUMBS} aside={<SectionNav title="About" links={sectionLinks("About")} current="/aboutus" />} />;
+
 
   return (
     <main id="main" className="flex-1">
-      <PageHeader
-        title={about.title}
-        description="A UK-based research organisation, established in 2021, connecting researchers, scholars and innovators through publications, academia–industry collaboration and technology-driven solutions."
-        crumbs={CRUMBS}
-      />
+      <header className="border-b border-rule bg-[#f6f3eb]">
+        <div className="container-site grid items-center gap-10 py-12 md:py-16 lg:grid-cols-[1fr_0.95fr] lg:gap-16 lg:py-20">
+          <div>
+            <nav aria-label="Breadcrumb" className="mb-8 flex items-center gap-3 text-sm text-muted-ink">
+              <Link href="/" className="hover:underline">Home</Link><span aria-hidden>/</span><span aria-current="page">About</span>
+            </nav>
+            <h1 className="font-serif text-5xl leading-[1.04] tracking-tight text-brand-deep sm:text-6xl lg:text-7xl">{edited?.title ?? about.title}</h1>
+            <p className="mt-6 max-w-[42ch] text-lg leading-relaxed text-ink/85 md:text-xl">
+              {edited?.intro ? richToPlainText(edited.intro) : "We bring researchers, students and industry partners together to share knowledge and put research into practice."}
+            </p>
+            <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-rule-strong pt-4 text-sm font-medium text-brand">
+              <span>Established in 2021</span><span aria-hidden className="h-1 w-1 rounded-full bg-highlight" /><span>United Kingdom</span>
+            </div>
+          </div>
+          <figure className="overflow-hidden rounded-tl-[3rem] border-b-[6px] border-highlight bg-brand-deep shadow-lg">
+            <Image src="/images/ritechs-workshop.jpg" width={1536} height={978} sizes="(min-width: 1024px) 45vw, 90vw" alt="Participants facing a panel at a RiTECHS research gathering" className="aspect-[3/2] w-full object-cover" />
+          </figure>
+        </div>
+      </header>
 
       <PageBody aside={<SectionNav title="About" links={sectionLinks("About")} current="/aboutus" />}>
+        {edited ? <RichText html={edited.body} /> : <>
+        <h2 className="mb-6 font-serif text-3xl text-brand-deep md:text-4xl">Our organisation</h2>
         <Prose paragraphs={about.paragraphs} />
         <div className="mt-12 grid gap-4 sm:grid-cols-2">
           <LinkCard href="/mission" title="Our Mission" text={missionVision.mission} />
           <LinkCard href="/mission" title="Our Vision" text={missionVision.vision} />
         </div>
+        </>}
       </PageBody>
 
+      {!edited && <>
       <section aria-labelledby="what-we-do" className="border-t border-rule bg-surface py-16 md:py-20">
         <div className="container-site">
           <Eyebrow>What we do</Eyebrow>
-          <SectionTitle id="what-we-do" className="mt-2">Connect expertise. Develop capability. Create practical value.</SectionTitle>
+          <SectionTitle id="what-we-do" className="mt-2">How we support research</SectionTitle>
           <ul className="mt-10 grid gap-4 md:grid-cols-3">
             {PILLARS.map((p) => (
-              <li key={p.n} className="rounded-lg border border-rule bg-surface p-6 md:p-7">
+              <li key={p.n} className="border-t-2 border-highlight py-6 md:pr-8">
                 <span className="font-headline text-sm tracking-[0.12em] text-highlight">{p.n}</span>
                 <h3 className="mt-3 font-serif text-xl text-ink">{p.title}</h3>
                 <p className="mt-2 text-[0.9375rem] leading-relaxed text-muted-ink">{p.text}</p>
@@ -91,7 +111,7 @@ export default async function AboutPage() {
       <section aria-labelledby="opportunity" className="py-16 md:py-20">
         <div className="container-site">
           <Eyebrow>The opportunity</Eyebrow>
-          <SectionTitle id="opportunity" className="mt-2">Talent is everywhere. Opportunity is not.</SectionTitle>
+          <SectionTitle id="opportunity" className="mt-2">What our members need</SectionTitle>
           <p className="mt-3 max-w-[62ch] text-[1.0625rem] leading-relaxed text-muted-ink">
             The challenge is connecting good ideas with the people, resources and pathways needed to develop them.
           </p>
@@ -110,7 +130,7 @@ export default async function AboutPage() {
       <section aria-labelledby="model" className="bg-brand-deep bg-weave py-16 text-white md:py-20">
         <div className="container-site">
           <Eyebrow onDark>Our model</Eyebrow>
-          <SectionTitle id="model" className="mt-2 text-white">One platform. Three connected worlds.</SectionTitle>
+          <SectionTitle id="model" className="mt-2 text-white">Research partnerships in practice</SectionTitle>
           <p className="mt-3 max-w-[62ch] text-[1.0625rem] leading-relaxed text-white/80">
             Research and knowledge exchange become shared projects, practical skills and community benefit.
           </p>
@@ -148,10 +168,10 @@ export default async function AboutPage() {
       <section aria-labelledby="offer" className="py-16 md:py-20">
         <div className="container-site">
           <Eyebrow>What we offer</Eyebrow>
-          <SectionTitle id="offer" className="mt-2">One portfolio, built around the research journey</SectionTitle>
-          <ul className="mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          <SectionTitle id="offer" className="mt-2">Support at each stage of research</SectionTitle>
+          <ul className="mt-10 grid gap-x-10 md:grid-cols-2 lg:grid-cols-3">
             {OFFER.map((o) => (
-              <li key={o.title} className="rounded-lg border border-rule bg-surface p-6">
+              <li key={o.title} className="border-t border-rule-strong py-6">
                 <h3 className="font-serif text-lg text-ink">{o.title}</h3>
                 <p className="mt-2 text-[0.9375rem] leading-relaxed text-muted-ink">{o.text}</p>
               </li>
@@ -163,7 +183,7 @@ export default async function AboutPage() {
       <section aria-labelledby="community" className="border-t border-rule bg-paper py-16 md:py-20">
         <div className="container-site">
           <Eyebrow>Community purpose</Eyebrow>
-          <SectionTitle id="community" className="mt-2">Innovation must reach beyond the lab</SectionTitle>
+          <SectionTitle id="community" className="mt-2">Research in the community</SectionTitle>
           <p className="mt-3 max-w-[62ch] text-[1.0625rem] leading-relaxed text-muted-ink">
             A community-interest direction focused on people with fewer educational, technological and economic opportunities.
           </p>
@@ -179,9 +199,10 @@ export default async function AboutPage() {
         </div>
       </section>
 
+      </>}
       <section aria-labelledby="join" className="bg-brand-darkest bg-stripes py-16 text-white md:py-20">
         <div className="container-site text-center">
-          <SectionTitle id="join" className="text-white">Join us. Bring your expertise.</SectionTitle>
+          <SectionTitle id="join" className="text-white">Find your place at RiTECHS</SectionTitle>
           <p className="mx-auto mt-3 max-w-[52ch] text-[1.0625rem] leading-relaxed text-white/80">
             Become a mentee, a mentor or a partner. RiTECHS works with universities, industry, government and community organisations.
           </p>
