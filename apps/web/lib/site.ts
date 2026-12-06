@@ -46,7 +46,7 @@ export const primaryNav: NavItem[] = [
       { label: "About RiTECHS", href: "/aboutus" },
       { label: "Mission & Vision", href: "/mission" },
       { label: "Core Value", href: "/corevalue" },
-      { label: "Future Goal", href: "/future-goal" },
+      { label: "Goal", href: "/future-goal" },
       { label: "Procedure", href: "/procedure" },
       { label: "Team", href: "/team" },
     ],

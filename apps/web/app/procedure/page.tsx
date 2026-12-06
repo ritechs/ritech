@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { ManagedPage, managedMetadata } from "@/components/page/managed-page";
 import { getManagedPage } from "@/lib/server/content";
 import { PageHeader } from "@/components/page/page-header";
-import { PageBody, SectionNav, SectionTitle } from "@/components/page/content";
+import { PageBody, SectionNav } from "@/components/page/content";
 import { Reveal } from "@/components/home/reveal";
 import { procedure } from "@/lib/content/organisation";
 import { sectionLinks } from "@/lib/site";
@@ -60,19 +60,6 @@ export default async function ProcedurePage() {
           ))}
         </ol>
 
-        <section aria-labelledby="outputs" className="mt-16">
-          <Reveal fade>
-          <SectionTitle id="outputs">Output Goals</SectionTitle>
-          <div className="mt-6 grid gap-4 sm:grid-cols-2">
-            {procedure.outcomes.map((o, i) => (
-              <Reveal key={o.for} index={i} className="rounded-lg border border-rule bg-paper p-6">
-                <h3 className="font-serif text-xl text-ink">{o.for}</h3>
-                <p className="mt-2 text-[0.9375rem] leading-relaxed text-muted-ink">{o.text}</p>
-              </Reveal>
-            ))}
-          </div>
-        </Reveal>
-        </section>
       </PageBody>
     </main>
   );

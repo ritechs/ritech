@@ -31,34 +31,25 @@ export default async function TeamPage() {
         {team.length === 0 ? (
           <p className="text-muted-ink">This page is being prepared.</p>
         ) : (
-          <ul className="grid gap-5 sm:grid-cols-2">
+          <ul className="grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-3">
             {team.map((m, i) => (
               <Reveal
                 as="li"
                 key={m.id}
                 index={i}
-                className="group flex flex-col overflow-hidden rounded-lg border border-rule bg-surface transition-shadow hover:shadow-[0_18px_40px_-28px_rgb(32_33_36/0.45)]"
+                className="group flex flex-col items-center rounded-2xl border border-rule bg-surface px-5 pt-8 pb-7 text-center transition-shadow hover:shadow-[0_18px_40px_-26px_rgba(32,33,36,0.55)]"
               >
-                {/* A wide portrait band, so a photo and an initials fallback occupy the same space. */}
-                <div className="relative aspect-[5/3] overflow-hidden bg-brand-wash">
-                  <LegacyImage
-                    path={m.photoUrl ?? undefined}
-                    alt=""
-                    sizes="(min-width: 640px) 22rem, 100vw"
-                    className="transition-transform duration-500 group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
-                    fallback={
-                      <span aria-hidden className="flex h-full items-center justify-center font-serif text-4xl text-brand/45">
-                        {initials(m.name)}
-                      </span>
-                    }
-                  />
-                </div>
-                <div className="flex flex-1 flex-col p-6">
-                  <h2 className="font-serif text-xl text-ink">{m.name}</h2>
-                  <p className="mt-1 text-[0.9375rem] font-medium text-brand">{m.role}</p>
-                  {m.since && <p className="mt-1 text-[0.8125rem] text-faint-ink numerals-tabular">{m.since}</p>}
-                  {m.bio && <RichContent value={m.bio} compact className="mt-3 text-[0.9375rem]" />}
-                </div>
+                <span className="relative inline-flex size-28 shrink-0 items-center justify-center overflow-hidden rounded-full bg-brand-wash font-serif text-3xl text-brand ring-4 ring-brand-wash sm:size-32">
+                  <LegacyImage path={m.photoUrl ?? undefined} alt="" sizes="128px" fallback={<span aria-hidden>{initials(m.name)}</span>} />
+                </span>
+                <h2 className="mt-5 font-serif text-[1.125rem] leading-snug text-ink [text-wrap:balance] sm:text-[1.25rem]">{m.name}</h2>
+                <p className="mt-1.5 text-sm leading-snug text-muted-ink [text-wrap:balance]">{m.role}</p>
+                {m.since && <p className="mt-0.5 text-sm leading-snug font-medium text-brand numerals-tabular">{m.since}</p>}
+                {m.bio && <RichContent value={m.bio} compact className="mt-3 text-[0.875rem] text-muted-ink" />}
+                {/* mt-auto keeps the rule on one line across a row, whatever length the text above runs to. */}
+                <span aria-hidden className="mt-auto pt-5">
+                  <span className="block h-0.5 w-10 rounded-full bg-highlight/40 transition-all duration-300 group-hover:w-16 group-hover:bg-highlight" />
+                </span>
               </Reveal>
             ))}
           </ul>
