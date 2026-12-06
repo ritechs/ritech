@@ -48,8 +48,12 @@ export function initials(name: string) {
     .replace(/\b(Dr|Prof|Professor|Mr|Ms|Mrs)\.?\s+/gi, "")
     .split(/\s+/)
     .filter(Boolean);
-  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
-  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+  // Nothing left to abbreviate: a name that is only whitespace, or only a title.
+  // Typing a single space into a name field used to reach parts[0][0] and throw,
+  // which took the whole admin page down mid-keystroke.
+  if (parts.length === 0) return "";
+  if (parts.length === 1) return parts[0]!.slice(0, 2).toUpperCase();
+  return ((parts[0]![0] ?? "") + (parts[parts.length - 1]![0] ?? "")).toUpperCase();
 }
 
 const LONDON = "Europe/London";
