@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { ManagedPage, managedMetadata } from "@/components/page/managed-page";
-import { getManagedPage, getStats } from "@/lib/server/content";
+import { getManagedPage } from "@/lib/server/content";
 import { PageHeader } from "@/components/page/page-header";
 import { PageBody, Prose, SectionNav, LinkCard, SectionTitle } from "@/components/page/content";
 import { Button } from "@/components/ui/button";
@@ -56,16 +56,6 @@ export default async function AboutPage() {
   const edited = await getManagedPage("aboutus");
   if (edited) return <ManagedPage page={edited} crumbs={CRUMBS} aside={<SectionNav title="About" links={sectionLinks("About")} current="/aboutus" />} />;
 
-  // Live figures where the site already counts them; the two outcome figures
-  // below are reported by RiTECHS and have no counter behind them.
-  const stats = await getStats();
-  const figures = [
-    { value: stats.mentors, label: "Research mentors", note: "Academics and industry researchers" },
-    { value: stats.members, label: "Members", note: "Approved mentors and mentees" },
-    { value: stats.countries, label: "Countries", note: "Member locations worldwide" },
-    { value: stats.conferences, label: "Conferences", note: "Hosted or co-organised since 2021" },
-  ].filter((f) => f.value > 0);
-
   return (
     <main id="main" className="flex-1">
       <PageHeader
@@ -97,46 +87,6 @@ export default async function AboutPage() {
           </ul>
         </div>
       </section>
-
-      {figures.length > 0 && (
-        <section aria-labelledby="network" className="bg-sand py-16 md:py-20">
-          <div className="container-site">
-            <Eyebrow>Our network</Eyebrow>
-            <SectionTitle id="network" className="mt-2">Already international. Already active.</SectionTitle>
-            <dl className="mt-10 grid grid-cols-2 gap-8 lg:grid-cols-4">
-              {figures.map((f) => (
-                <div key={f.label}>
-                  <dd className="font-serif text-[2.75rem] leading-none text-brand numerals-tabular">{f.value}</dd>
-                  <dt className="mt-2.5 text-[0.9375rem] font-medium text-ink">{f.label}</dt>
-                  <p className="mt-1 text-[0.8125rem] text-faint-ink">{f.note}</p>
-                </div>
-              ))}
-            </dl>
-            <div className="mt-10 grid gap-8 border-t border-brand-tint pt-9 sm:grid-cols-2">
-              <div className="flex items-baseline gap-4">
-                <span className="font-serif text-[2.25rem] leading-none text-brand numerals-tabular">500+</span>
-                <span>
-                  <span className="block text-[0.9375rem] font-medium text-ink">Research publications</span>
-                  <span className="block text-[0.8125rem] text-faint-ink">Reported across the RiTECHS network</span>
-                </span>
-              </div>
-              <div className="flex items-baseline gap-4">
-                <span className="font-serif text-[2.25rem] leading-none text-brand numerals-tabular">20+</span>
-                <span>
-                  <span className="block text-[0.9375rem] font-medium text-ink">PhD funding successes</span>
-                  <span className="block text-[0.8125rem] text-faint-ink">Reported mentee outcomes</span>
-                </span>
-              </div>
-            </div>
-            <p className="mt-8 flex flex-wrap items-center gap-2.5 text-sm text-muted-ink">
-              <span>Published in</span>
-              {["IEEE Transactions", "Q1 / Q2 journals", "ACM conferences", "A* conferences"].map((v) => (
-                <span key={v} className="rounded-full border border-brand-tint bg-surface px-3 py-1.5 text-[0.8125rem] font-medium text-ink">{v}</span>
-              ))}
-            </p>
-          </div>
-        </section>
-      )}
 
       <section aria-labelledby="opportunity" className="py-16 md:py-20">
         <div className="container-site">
