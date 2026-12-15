@@ -40,6 +40,8 @@ const STATIC_ROUTES: [path: string, priority: number, changeFrequency: MetadataR
   ["/team", 0.5, "monthly"],
   ["/success-stories", 0.6, "monthly"],
   ["/solutions", 0.5, "yearly"],
+  ["/products", 0.8, "monthly"],
+  ["/products/orbitfl", 0.7, "monthly"],
   ["/procedure", 0.5, "yearly"],
   ["/subscription", 0.5, "monthly"],
   ["/eLearning", 0.5, "monthly"],

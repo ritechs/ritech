@@ -96,6 +96,14 @@ export const primaryNav: NavItem[] = [
     ],
   },
   {
+    label: "Products",
+    href: "/products",
+    children: [
+      { label: "All products", href: "/products" },
+      { label: "OrbitFL", href: "/products/orbitfl", description: "Satellite orbit simulator" },
+    ],
+  },
+  {
     label: "Training",
     href: "/eLearning",
     children: [
