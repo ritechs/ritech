@@ -1,13 +1,17 @@
 "use client";
 
-import { useState, useTransition } from "react";
-import { ArrowDown, ArrowUp, Pencil, Plus } from "lucide-react";
+import { useEffect, useId, useRef, useState, useTransition } from "react";
+import { ArrowDown, ArrowUp, Pencil, Plus, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { AdminPage, Badge, Confirm, DataTable, Empty, ErrorNote, Loading, Panel, useToast } from "@/components/admin/ui";
+import { AdminPage, Badge, Confirm, DataTable, Empty, ErrorNote, Labeled, Loading, Panel, useToast } from "@/components/admin/ui";
 import { FormGrid, RichTextArea, Select, TextInput, focusFirstError } from "@/components/admin/form";
 import { ImageField, Thumb } from "@/components/admin/media";
 import { EditDialog } from "@/components/admin/views/library";
-import { send, useApi } from "@/lib/admin/use-api";
+import { qs, send, useApi, type Paged } from "@/lib/admin/use-api";
+import { apiRaw } from "@/lib/api/client";
+import { Input } from "@/components/ui/input";
+import { Spinner } from "@/components/ui/spinner";
+import { cn } from "@/lib/utils";
 
 type Errors = Record<string, string>;
 const orNull = (v: string) => (v.trim() ? v.trim() : null);
@@ -29,6 +33,137 @@ interface Form {
   bio: string;
   status: string;
   photo: { id: string | null; url: string | null; changed: boolean };
+}
+
+
+interface MemberHit {
+  userId: string;
+  name: string;
+  email: string;
+  type: string;
+  affiliation: string;
+}
+/** The member record behind a hit, for filling the rest of the form. */
+interface MemberDetail {
+  profile: null | { position: string; membershipLabel: string | null; bio: string; photoId: string | null; photoUrl: string | null };
+}
+
+/**
+ * The name field, with existing mentors and mentees offered as you type.
+ *
+ * Most of the team are already members, so retyping their details invites
+ * mistakes. Picking one fills the rest of the form from their profile; the
+ * field stays a plain text box, so anyone who is not a member is typed in as
+ * before and the suggestions are simply ignored.
+ */
+function NameField({
+  value,
+  onChange,
+  onPick,
+  errors,
+}: {
+  value: string;
+  onChange: (v: string) => void;
+  onPick: (m: MemberHit) => void | Promise<void>;
+  errors: Errors;
+}) {
+  const id = useId();
+  const [query, setQuery] = useState("");
+  const [open, setOpen] = useState(false);
+  const [active, setActive] = useState(-1);
+  const box = useRef<HTMLDivElement>(null);
+
+  // Debounced, so a search is not fired on every keystroke.
+  useEffect(() => {
+    const t = setTimeout(() => setQuery(value.trim()), 250);
+    return () => clearTimeout(t);
+  }, [value]);
+
+  const hits = useApi<Paged<MemberHit>>(open && query.length >= 2 ? `/admin/members${qs({ q: query, pageSize: 6 })}` : null);
+  const items = hits.data?.items ?? [];
+
+  // A click anywhere else closes the list; a blur alone would fire before the click lands.
+  useEffect(() => {
+    if (!open) return;
+    const away = (e: MouseEvent) => {
+      if (box.current && !box.current.contains(e.target as Node)) setOpen(false);
+    };
+    document.addEventListener("mousedown", away);
+    return () => document.removeEventListener("mousedown", away);
+  }, [open]);
+
+  function choose(m: MemberHit) {
+    setOpen(false);
+    setActive(-1);
+    void onPick(m);
+  }
+
+  const error = errors.name;
+  return (
+    <div ref={box} className="relative">
+      <Labeled id={`f-${id}`} label="Name" error={error} hint="Start typing to find an existing mentor or mentee, or type a new name.">
+        <Input
+          id={`f-${id}`}
+          name="name"
+          value={value}
+          autoComplete="off"
+          placeholder="e.g. Dr. Nadia Refat…"
+          role="combobox"
+          aria-expanded={open && items.length > 0}
+          aria-controls={`${id}-list`}
+          aria-autocomplete="list"
+          aria-invalid={!!error || undefined}
+          onChange={(e) => {
+            onChange(e.target.value);
+            setOpen(true);
+            setActive(-1);
+          }}
+          onFocus={() => setOpen(true)}
+          onKeyDown={(e) => {
+            if (e.key === "Escape") return setOpen(false);
+            if (!items.length) return;
+            if (e.key === "ArrowDown") {
+              e.preventDefault();
+              setActive((i) => (i + 1) % items.length);
+            } else if (e.key === "ArrowUp") {
+              e.preventDefault();
+              setActive((i) => (i <= 0 ? items.length - 1 : i - 1));
+            } else if (e.key === "Enter" && active >= 0) {
+              e.preventDefault();
+              choose(items[active]!);
+            }
+          }}
+        />
+      </Labeled>
+      {hits.loading && <Spinner className="absolute top-[2.6rem] right-3 text-faint-ink" />}
+      {open && items.length > 0 && (
+        <ul
+          id={`${id}-list`}
+          role="listbox"
+          className="absolute z-30 mt-1 max-h-72 w-full overflow-auto rounded-md border border-rule bg-surface py-1 shadow-[0_18px_40px_-20px_rgba(32,33,36,0.45)]"
+        >
+          <li className="flex items-center gap-2 px-3 py-1.5 text-xs text-faint-ink">
+            <Search className="size-3.5" aria-hidden /> Existing members
+          </li>
+          {items.map((m, i) => (
+            <li key={m.userId} role="option" aria-selected={i === active}>
+              <button
+                type="button"
+                onMouseEnter={() => setActive(i)}
+                onClick={() => choose(m)}
+                className={cn("block w-full px-3 py-2 text-left", i === active ? "bg-brand-wash" : "hover:bg-paper")}
+              >
+                <span className="block text-sm font-medium text-ink">{m.name}</span>
+                <span className="block truncate text-xs text-muted-ink">
+                  {m.affiliation || m.email} · {m.type}
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
 }
 
 /** The About → Team page. Order is what the public page uses, top to bottom. */
@@ -185,7 +320,33 @@ export function TeamView() {
             hint="A square portrait works best. Without one, their initials are shown."
           />
           <FormGrid>
-            <TextInput id="name" label="Name" value={edit.form.name} onChange={(v) => set({ name: v })} errors={errors} autoComplete="off" placeholder="e.g. Dr. Nadia Refat…" />
+            <NameField
+              value={edit.form.name}
+              onChange={(v) => set({ name: v })}
+              errors={errors}
+              onPick={async (hit) => {
+                // The list has only name and affiliation; the rest comes from the member's own record.
+                set({ name: hit.name });
+                const res = await apiRaw<MemberDetail>(`/admin/members/${hit.userId}`);
+                if (!res.ok) {
+                  toast("error", res.message);
+                  return;
+                }
+                const prof = res.data.profile;
+                if (!prof) {
+                  toast("error", "That account has no member profile to copy from.");
+                  return;
+                }
+                set({
+                  name: hit.name,
+                  role: prof.membershipLabel || prof.position || edit.form.role,
+                  bio: prof.bio || edit.form.bio,
+                  // Both records point at the same media row; nothing here deletes it.
+                  photo: { id: prof.photoId, url: prof.photoUrl, changed: !!prof.photoId },
+                });
+                toast("success", `Filled from ${hit.name}'s member profile.`);
+              }}
+            />
             <TextInput id="role" label="Role" value={edit.form.role} onChange={(v) => set({ role: v })} errors={errors} placeholder="e.g. Director…" />
             <TextInput id="since" label="Period (optional)" value={edit.form.since} onChange={(v) => set({ since: v })} errors={errors} placeholder="e.g. 2021 – Present" />
             <Select id="status" label="Status" value={edit.form.status} onChange={(v) => set({ status: v })} options={[["published", "Published"], ["draft", "Draft (hidden)"]]} errors={errors} />

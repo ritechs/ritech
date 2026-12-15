@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Mail, MapPin, Phone } from "lucide-react";
+import { Mail } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
 import { SocialLinks } from "@/components/layout/social-links";
 import { CopyrightYear } from "@/components/layout/copyright-year";
@@ -48,22 +48,6 @@ export async function SiteFooter() {
           <div className="lg:col-span-3">
             <h2 className="font-headline text-[0.9375rem] font-semibold tracking-[0.06em] text-white uppercase">Contact</h2>
             <address className="mt-4 space-y-3 text-[0.9375rem] text-white/80 not-italic">
-              <p className="flex gap-3">
-                <MapPin className="mt-1 size-4 shrink-0 text-highlight" aria-hidden />
-                <span>
-                  {contact.address.map((line) => (
-                    <span key={line} className="block">
-                      {line}
-                    </span>
-                  ))}
-                </span>
-              </p>
-              <p className="flex items-center gap-3">
-                <Phone className="size-4 shrink-0 text-highlight" aria-hidden />
-                <a href={contact.phone.href} className="tap-target rounded-sm hover:text-white hover:underline hover:underline-offset-4">
-                  {contact.phone.display}
-                </a>
-              </p>
               <p className="flex items-center gap-3">
                 <Mail className="size-4 shrink-0 text-highlight" aria-hidden />
                 <a href={`mailto:${contact.email}`} className="tap-target rounded-sm hover:text-white hover:underline hover:underline-offset-4">
