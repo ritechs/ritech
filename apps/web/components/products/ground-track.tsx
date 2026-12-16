@@ -9,6 +9,21 @@ import {
   type SubPoint,
 } from "@/lib/orbit";
 
+/**
+ * The orbit drawn for a product with `showGroundTrack` set: a 420 km,
+ * 51.6° inclination low-Earth orbit. Real geometry, so the period, speed and
+ * westward drift between revolutions are correct rather than sketched.
+ */
+export const DEMO_ORBIT: Orbit = {
+  altitudeKm: 420,
+  inclinationDeg: 51.64,
+  raanDeg: -35,
+  argLatDeg: 20,
+};
+
+/** The ground station used for the illustrative pass schedule. */
+export const DEMO_STATION = { name: "Dhaka", latDeg: 23.8103, lonDeg: 90.4125 };
+
 /** The map's own coordinate space: lon -180..180 -> 0..720, lat 90..-90 -> 0..360. */
 const MAP_W = 720;
 const MAP_H = 360;

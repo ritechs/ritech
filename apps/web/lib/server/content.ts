@@ -513,6 +513,80 @@ export async function getTeam(): Promise<TeamMember[]> {
   return load<TeamMember[]>("/team", []);
 }
 
+export interface ProductStat { value: string; label: string }
+export interface ProductFeature { title: string; text: string; icon?: string }
+export interface ProductStep { title: string; text: string; code?: string }
+export interface ProductAudience { title: string; text: string }
+export interface ProductPair { label: string; value: string }
+export interface ProductFaq { question: string; answer: string }
+export interface ProductTier { name: string; price: string; per?: string; features: string[]; action?: string; featured?: boolean }
+
+export type ProductStage = "available" | "beta" | "development" | "prototype";
+
+/** A product card on /products. */
+export interface ProductCard {
+  id: string;
+  slug: string;
+  name: string;
+  category: string;
+  stage: ProductStage;
+  status: "draft" | "published";
+  featured: boolean;
+  tagline: string;
+  terms: string | null;
+  icon: string;
+  summary: string | null;
+  highlights: string[];
+  showGroundTrack: boolean;
+  position: number;
+  heroUrl: string | null;
+}
+
+/** Everything /products/<slug> renders. */
+export interface Product extends ProductCard {
+  eyebrow: string | null;
+  headline: string | null;
+  ctaLabel: string | null;
+  ctaHref: string | null;
+  heroStats: ProductStat[];
+  problemHeading: string | null;
+  problemBody: string | null;
+  problemLead: string | null;
+  features: ProductFeature[];
+  methodHeading: string | null;
+  methodLead: string | null;
+  steps: ProductStep[];
+  validationHeading: string | null;
+  validationText: string | null;
+  validationSource: string | null;
+  validationLimitations: string | null;
+  validationColumns: string[];
+  validationRows: string[][];
+  audiences: ProductAudience[];
+  specs: ProductPair[];
+  release: ProductPair[];
+  citation: string | null;
+  tiers: ProductTier[];
+  accessNote: string | null;
+  faqs: ProductFaq[];
+}
+
+/** Published products, in the order staff set. */
+export async function getProducts(): Promise<ProductCard[]> {
+  "use cache";
+  cacheTag("products");
+  cacheLife("hours");
+  return load<ProductCard[]>("/products", []);
+}
+
+/** One published product, or undefined when there is no such page. */
+export async function getProduct(slug: string): Promise<Product | undefined> {
+  "use cache";
+  cacheTag("products");
+  cacheLife("hours");
+  return loadOne<Product>(`/products/${encodeURIComponent(slug)}`);
+}
+
 export async function getCustomPages(): Promise<{ slug: string; title: string }[]> {
   "use cache";
   cacheTag("pages");

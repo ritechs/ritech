@@ -84,3 +84,106 @@ export function groundTrack(o: Orbit, fromSeconds: number, toSeconds: number, st
   segments.push(current);
   return segments.filter((s) => s.length > 1);
 }
+
+/* ── Ground-station visibility ───────────────────────────────────────────
+ * Where the satellite appears in a station's sky, and when it is above the
+ * horizon. Spherical Earth, to stay consistent with the circular orbit above:
+ * good enough to draw a pass, and never quoted as a product figure.
+ */
+
+export type Station = { name: string; latDeg: number; lonDeg: number };
+
+export type LookAngle = {
+  /** Degrees above the horizon; negative means below it. */
+  elevationDeg: number;
+  /** Degrees clockwise from north. */
+  azimuthDeg: number;
+};
+
+/** Earth-centred, Earth-fixed position of a point at (lat, lon, height). */
+function ecef(latDeg: number, lonDeg: number, heightKm: number): [number, number, number] {
+  const lat = toRad(latDeg);
+  const lon = toRad(lonDeg);
+  const r = EARTH_RADIUS_KM + heightKm;
+  return [r * Math.cos(lat) * Math.cos(lon), r * Math.cos(lat) * Math.sin(lon), r * Math.sin(lat)];
+}
+
+/** Where the satellite sits in the station's sky at time t. */
+export function lookAngle(o: Orbit, station: Station, t: number): LookAngle {
+  const point = subPoint(o, t);
+  const sat = ecef(point.latDeg, point.lonDeg, o.altitudeKm);
+  const sta = ecef(station.latDeg, station.lonDeg, 0);
+  const d: [number, number, number] = [sat[0] - sta[0], sat[1] - sta[1], sat[2] - sta[2]];
+
+  const lat = toRad(station.latDeg);
+  const lon = toRad(station.lonDeg);
+  const up: [number, number, number] = [Math.cos(lat) * Math.cos(lon), Math.cos(lat) * Math.sin(lon), Math.sin(lat)];
+  const east: [number, number, number] = [-Math.sin(lon), Math.cos(lon), 0];
+  const north: [number, number, number] = [
+    -Math.sin(lat) * Math.cos(lon),
+    -Math.sin(lat) * Math.sin(lon),
+    Math.cos(lat),
+  ];
+  const dot = (a: [number, number, number], b: [number, number, number]) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+
+  const e = dot(d, east);
+  const n = dot(d, north);
+  const u = dot(d, up);
+  return {
+    elevationDeg: toDeg(Math.atan2(u, Math.hypot(e, n))),
+    azimuthDeg: (toDeg(Math.atan2(e, n)) + 360) % 360,
+  };
+}
+
+export type Pass = {
+  /** Seconds after epoch. */
+  startSeconds: number;
+  endSeconds: number;
+  durationSeconds: number;
+  maxElevationDeg: number;
+};
+
+/**
+ * Every pass above `minElevationDeg` in the next `hours`, found by sampling
+ * the look angle every 30 seconds and keeping each run above the horizon.
+ */
+export function nextPasses(
+  o: Orbit,
+  station: Station,
+  hours = 24 * 7,
+  minElevationDeg = 5,
+  stepSeconds = 30,
+): Pass[] {
+  const passes: Pass[] = [];
+  let start: number | null = null;
+  let peak = -90;
+  let previous = 0;
+
+  for (let t = 0; t <= hours * 3600; t += stepSeconds) {
+    const { elevationDeg } = lookAngle(o, station, t);
+    if (elevationDeg >= minElevationDeg) {
+      if (start === null) start = t;
+      if (elevationDeg > peak) peak = elevationDeg;
+    } else if (start !== null) {
+      passes.push({
+        startSeconds: start,
+        endSeconds: previous,
+        durationSeconds: previous - start,
+        maxElevationDeg: peak,
+      });
+      start = null;
+      peak = -90;
+    }
+    previous = t;
+  }
+  return passes;
+}
+
+/** The look angles through one pass, for a sky plot. */
+export function passTrack(o: Orbit, station: Station, pass: Pass, samples = 40): LookAngle[] {
+  const out: LookAngle[] = [];
+  for (let i = 0; i <= samples; i++) {
+    out.push(lookAngle(o, station, pass.startSeconds + ((pass.endSeconds - pass.startSeconds) * i) / samples));
+  }
+  return out;
+}

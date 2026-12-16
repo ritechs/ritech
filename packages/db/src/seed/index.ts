@@ -17,6 +17,7 @@ import * as s from "../schema/index.js";
 import { conferences, dtisb2027Details, type Speaker as WebSpeaker } from "./data/conferences.js";
 import { news } from "./data/news.js";
 import { partners } from "./data/partners.js";
+import { products } from "./data/products.js";
 
 const slugify = (v: string) =>
   v.normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 100);
@@ -123,6 +124,14 @@ async function seedNews(db: Database) {
   return added;
 }
 
+async function seedProducts(db: Database) {
+  let added = 0;
+  for (const p of products) {
+    added += (await db.insert(s.products).values(p).onConflictDoNothing().returning({ id: s.products.id })).length;
+  }
+  return added;
+}
+
 loadEnv();
 const url = process.env.DATABASE_URL;
 if (!url) {
@@ -136,6 +145,7 @@ try {
     conferences: await seedConferences(db),
     partners: await seedPartners(db),
     news: await seedNews(db),
+    products: await seedProducts(db),
   };
   console.log("Added (existing records were kept):", counts);
 } catch (err) {

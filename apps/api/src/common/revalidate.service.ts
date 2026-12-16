@@ -39,7 +39,7 @@ export class RevalidateService implements OnApplicationBootstrap {
       return;
     }
     await this.jobs
-      .enqueue("web.revalidate", { tags: ["conferences", "news", "mentors", "partners", "publications", "events"] }, { dedupeKey: "revalidate:boot", runAt: new Date(Date.now() + 15_000), maxAttempts: 10 })
+      .enqueue("web.revalidate", { tags: ["conferences", "news", "mentors", "partners", "publications", "events", "team", "products"] }, { dedupeKey: "revalidate:boot", runAt: new Date(Date.now() + 15_000), maxAttempts: 10 })
       .catch(() => undefined);
   }
 

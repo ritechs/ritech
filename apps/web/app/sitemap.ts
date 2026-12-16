@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { getConferences, getCustomPages, getMentors, getNews } from "@/lib/server/content";
+import { getConferences, getCustomPages, getMentors, getNews, getProducts } from "@/lib/server/content";
 import { getAllPublications } from "@/lib/api/publications";
 import { siteConfig } from "@/lib/site";
 
@@ -41,7 +41,6 @@ const STATIC_ROUTES: [path: string, priority: number, changeFrequency: MetadataR
   ["/success-stories", 0.6, "monthly"],
   ["/solutions", 0.5, "yearly"],
   ["/products", 0.8, "monthly"],
-  ["/products/orbitfl", 0.7, "monthly"],
   ["/procedure", 0.5, "yearly"],
   ["/subscription", 0.5, "monthly"],
   ["/eLearning", 0.5, "monthly"],
@@ -64,12 +63,13 @@ const when = (value?: string | null) => {
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // One slow loader should not cost the whole site map; a failed section is left out.
-  const [conferences, news, mentors, pages, publications] = await Promise.all([
+  const [conferences, news, mentors, pages, publications, products] = await Promise.all([
     getConferences().catch(() => []),
     getNews().catch(() => []),
     getMentors().catch(() => []),
     getCustomPages().catch(() => []),
     getAllPublications().catch(() => []),
+    getProducts().catch(() => []),
   ]);
 
   return [
@@ -81,5 +81,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...publications.map((p) => ({ url: `${BASE}/publications/${encodeURIComponent(p.slug)}`, priority: 0.6, changeFrequency: "yearly" as const })),
     ...mentors.map((m) => ({ url: `${BASE}/mentorship/${encodeURIComponent(m.slug)}`, priority: 0.5, changeFrequency: "monthly" as const })),
     ...pages.map((p) => ({ url: `${BASE}/pages/${encodeURIComponent(p.slug)}`, priority: 0.4, changeFrequency: "monthly" as const })),
+    ...products.map((p) => ({ url: `${BASE}/products/${encodeURIComponent(p.slug)}`, priority: 0.7, changeFrequency: "monthly" as const })),
   ];
 }

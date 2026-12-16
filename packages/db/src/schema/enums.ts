@@ -20,5 +20,6 @@ export const quoteStatus = pgEnum("quote_status", ["new", "quoted", "accepted", 
 export const inboxStatus = pgEnum("inbox_status", ["new", "read", "archived"]);
 export const subscriberStatus = pgEnum("subscriber_status", ["pending", "confirmed", "unsubscribed"]);
 export const campaignStatus = pgEnum("campaign_status", ["draft", "queued", "sending", "sent", "failed", "cancelled"]);
+export const productStage = pgEnum("product_stage", ["available", "beta", "development", "prototype"]);
 export const lookupKind = pgEnum("lookup_kind", ["reference_style", "required_area"]);
 export const mediaPurpose = pgEnum("media_purpose", ["avatar", "logo", "cover", "document", "gallery", "content"]);

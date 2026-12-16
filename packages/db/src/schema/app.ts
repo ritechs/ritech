@@ -35,6 +35,7 @@ import {
   mediaPurpose,
   memberStatus,
   memberType,
+  productStage,
   publishStatus,
   quoteService,
   quoteStatus,
@@ -243,6 +244,100 @@ export const teamMembers = pgTable("team_members", {
   createdAt: createdAt(),
   updatedAt: updatedAt(),
 });
+
+/* -------------------------------- products -------------------------------- */
+
+export interface ProductStat { value: string; label: string }
+export interface ProductFeature { title: string; text: string; icon?: string }
+export interface ProductStep { title: string; text: string; code?: string }
+export interface ProductAudience { title: string; text: string }
+export interface ProductPair { label: string; value: string }
+export interface ProductFaq { question: string; answer: string }
+export interface ProductTier {
+  name: string;
+  price: string;
+  per?: string;
+  features: string[];
+  action?: string;
+  featured?: boolean;
+}
+
+/**
+ * A product on /products and /products/<slug>.
+ *
+ * The repeated sections (features, specs, tiers, FAQs) are jsonb arrays
+ * rather than child tables: they are only ever read and written whole with
+ * the product, and the admin screen edits them as lists. Same choice as
+ * publications.authors and organisations.social_links.
+ *
+ * Two different states, deliberately: `stage` is how finished the product is
+ * and shows as a badge; `status` is the usual draft/published visibility.
+ */
+export const products = pgTable(
+  "products",
+  {
+    id: id(),
+    slug: text("slug").notNull().unique(),
+    name: text("name").notNull(),
+    /** Free text so new kinds need no migration: "Software", "Course"... */
+    category: text("category").notNull().default("Software"),
+    stage: productStage("stage").notNull().default("development"),
+    status: publishStatus("status").notNull().default("draft"),
+    /** The one product shown large at the top of /products. */
+    featured: boolean("featured").notNull().default(false),
+
+    /** Card: one line a non-specialist understands, plus price or access. */
+    tagline: text("tagline").notNull(),
+    terms: text("terms"),
+    /** Lucide icon name; the page falls back when it does not know one. */
+    icon: text("icon").notNull().default("package"),
+    heroImageId: mediaRef("hero_image_id"),
+    /** Draw the computed satellite ground track in place of a hero image. */
+    showGroundTrack: boolean("show_ground_track").notNull().default(false),
+
+    eyebrow: text("eyebrow"),
+    headline: text("headline"),
+    summary: text("summary"),
+    ctaLabel: text("cta_label"),
+    ctaHref: text("cta_href"),
+    highlights: jsonb("highlights").$type<string[]>().notNull().default([]),
+    heroStats: jsonb("hero_stats").$type<ProductStat[]>().notNull().default([]),
+
+    problemHeading: text("problem_heading"),
+    problemBody: text("problem_body"),
+    problemLead: text("problem_lead"),
+
+    features: jsonb("features").$type<ProductFeature[]>().notNull().default([]),
+
+    methodHeading: text("method_heading"),
+    methodLead: text("method_lead"),
+    steps: jsonb("steps").$type<ProductStep[]>().notNull().default([]),
+
+    validationHeading: text("validation_heading"),
+    validationText: text("validation_text"),
+    validationSource: text("validation_source"),
+    validationLimitations: text("validation_limitations"),
+    /** A plain table: header cells, then one array of cells per row. */
+    validationColumns: jsonb("validation_columns").$type<string[]>().notNull().default([]),
+    validationRows: jsonb("validation_rows").$type<string[][]>().notNull().default([]),
+
+    audiences: jsonb("audiences").$type<ProductAudience[]>().notNull().default([]),
+    specs: jsonb("specs").$type<ProductPair[]>().notNull().default([]),
+    release: jsonb("release").$type<ProductPair[]>().notNull().default([]),
+    citation: text("citation"),
+
+    tiers: jsonb("tiers").$type<ProductTier[]>().notNull().default([]),
+    accessNote: text("access_note"),
+    faqs: jsonb("faqs").$type<ProductFaq[]>().notNull().default([]),
+
+    // Inline rather than position(): that helper is declared further down the
+    // file, and these table definitions run as the module loads.
+    position: smallint("position").notNull().default(0),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [index("products_listing_idx").on(t.status, t.position)],
+);
 
 /** Universities, publishers and companies: partners on the homepage and/or conference sponsors. */
 export const organisations = pgTable(

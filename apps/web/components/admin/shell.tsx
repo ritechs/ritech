@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { DropdownMenu } from "radix-ui";
-import { BookOpen, Building2, FileText, CalendarDays, ChevronDown, CircleUser, ExternalLink, Images, Inbox, LayoutDashboard, ListChecks, LogOut, Mail, Menu, Mic, Newspaper, Presentation, ShieldCheck, Tags, Ticket, UserCog, Users } from "lucide-react";
+import { BookOpen, Box, Building2, FileText, CalendarDays, ChevronDown, CircleUser, ExternalLink, Images, Inbox, LayoutDashboard, ListChecks, LogOut, Mail, Menu, Mic, Newspaper, Presentation, ShieldCheck, Tags, Ticket, UserCog, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Spinner } from "@/components/ui/spinner";
@@ -69,6 +69,7 @@ const NAV: { group: string; items: NavItem[] }[] = [
       { href: "/admin/gallery", label: "Gallery", icon: Images },
       { href: "/admin/pages", label: "Website Pages", icon: FileText },
       { href: "/admin/team", label: "Team", icon: CircleUser },
+      { href: "/admin/products", label: "Products", icon: Box },
     ],
   },
   {

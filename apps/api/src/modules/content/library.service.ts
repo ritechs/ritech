@@ -15,7 +15,7 @@ import { InjectDb } from "../../database/database.module.js";
 import { AuditService } from "../../security/audit.service.js";
 import { StorageService } from "../../storage/storage.service.js";
 import { isUniqueViolation } from "./conferences.service.js";
-import type { AlbumInput, LookupInput, NewsInput, OrganisationInput, PageInput, PublicationInput, SpeakerInput, TeamMemberInput } from "./content.schemas.js";
+import type { AlbumInput, LookupInput, NewsInput, OrganisationInput, PageInput, ProductInput, PublicationInput, SpeakerInput, TeamMemberInput } from "./content.schemas.js";
 
 const total = (p: Promise<unknown>) => p as Promise<[{ total: number }]>;
 const isId = (v: string) => /^[0-9a-f-]{36}$/i.test(v);
@@ -281,6 +281,69 @@ export class LibraryService {
     if (!row) throw notFound("Team member");
     await this.audit.record({ action: "team.deleted", actorId, entityType: "team", entityId: id });
     await this.revalidate.tags("team");
+  }
+
+  /* --------------------------------- products ------------------------------ */
+
+  /** Card fields only: /products never needs the long sections. */
+  async productList(publicOnly: boolean) {
+    const p = schema.products;
+    const rows = await this.db
+      .select({
+        id: p.id, slug: p.slug, name: p.name, category: p.category, stage: p.stage, status: p.status,
+        featured: p.featured, tagline: p.tagline, terms: p.terms, icon: p.icon, highlights: p.highlights,
+        summary: p.summary, showGroundTrack: p.showGroundTrack, position: p.position,
+        heroKey: schema.media.storageKey,
+      })
+      .from(p)
+      .leftJoin(schema.media, eq(schema.media.id, p.heroImageId))
+      .where(publicOnly ? eq(p.status, "published") : undefined)
+      .orderBy(asc(p.position), asc(p.createdAt));
+    return rows.map(({ heroKey, ...row }) => ({ ...row, heroUrl: this.url(heroKey) }));
+  }
+
+  /** One product in full, by slug or id. */
+  async productGet(ref: string, publicOnly: boolean) {
+    const p = schema.products;
+    const where = [isId(ref) ? eq(p.id, ref) : eq(p.slug, ref)];
+    if (publicOnly) where.push(eq(p.status, "published"));
+    const [row] = await this.db
+      .select({ product: p, heroKey: schema.media.storageKey })
+      .from(p)
+      .leftJoin(schema.media, eq(schema.media.id, p.heroImageId))
+      .where(and(...where))
+      .limit(1);
+    if (!row) throw notFound("Product");
+    return { ...row.product, heroUrl: this.url(row.heroKey) };
+  }
+
+  async productSave(input: ProductInput, actorId: string, id?: string) {
+    const p = schema.products;
+    const values = { ...input, slug: slugify(input.slug || input.name) };
+    const row = await this.guard(async () => {
+      if (id) {
+        const [r] = await this.db.update(p).set({ ...values, updatedAt: new Date() }).where(eq(p.id, id)).returning();
+        if (!r) throw notFound("Product");
+        return r;
+      }
+      const [r] = await this.db.insert(p).values(values).returning();
+      return r!;
+    }, "product");
+    // Only one product is the flagship; promoting one demotes the rest.
+    if (row.featured) {
+      await this.db.update(p).set({ featured: false }).where(and(eq(p.featured, true), sql`${p.id} <> ${row.id}`));
+    }
+    await this.audit.record({ action: id ? "product.updated" : "product.created", actorId, entityType: "product", entityId: row.id });
+    await this.revalidate.tags("products");
+    return row;
+  }
+
+  async productRemove(id: string, actorId: string) {
+    const p = schema.products;
+    const [row] = await this.db.delete(p).where(eq(p.id, id)).returning({ id: p.id });
+    if (!row) throw notFound("Product");
+    await this.audit.record({ action: "product.deleted", actorId, entityType: "product", entityId: id });
+    await this.revalidate.tags("products");
   }
 
   /* ------------------------------ publications ----------------------------- */

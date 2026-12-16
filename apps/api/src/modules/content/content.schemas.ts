@@ -146,6 +146,77 @@ export const teamMemberInput = z.object({
 });
 export type TeamMemberInput = z.infer<typeof teamMemberInput>;
 
+/** Plain text, stored and rendered as text: no HTML, so nothing to sanitise. */
+const plain = (max: number) => z.string().trim().max(max);
+const plainOpt = (max: number) => plain(max).nullable().optional();
+
+const productPair = z.object({ label: line(120), value: plain(400) });
+
+/** A product on /products and /products/<slug>. */
+export const productInput = z.object({
+  slug,
+  name: line(120),
+  category: line(60).default("Software"),
+  stage: z.enum(["available", "beta", "development", "prototype"]).default("development"),
+  status,
+  featured: z.boolean().default(false),
+
+  tagline: plain(400),
+  terms: plainOpt(80),
+  icon: line(40).default("package"),
+  heroImageId: mediaId,
+  showGroundTrack: z.boolean().default(false),
+
+  eyebrow: plainOpt(120),
+  headline: plainOpt(300),
+  summary: plainOpt(1000),
+  ctaLabel: plainOpt(60),
+  ctaHref: plainOpt(300),
+  highlights: z.array(plain(200)).max(10).default([]),
+  heroStats: z.array(z.object({ value: plain(40), label: plain(80) })).max(4).default([]),
+
+  problemHeading: plainOpt(200),
+  problemBody: plainOpt(4000),
+  problemLead: plainOpt(600),
+
+  features: z.array(z.object({ title: line(120), text: plain(600), icon: line(40).optional() })).max(12).default([]),
+
+  methodHeading: plainOpt(200),
+  methodLead: plainOpt(800),
+  steps: z.array(z.object({ title: line(120), text: plain(600), code: plain(120).optional() })).max(8).default([]),
+
+  validationHeading: plainOpt(200),
+  validationText: plainOpt(1500),
+  validationSource: plainOpt(400),
+  validationLimitations: plainOpt(2000),
+  validationColumns: z.array(plain(80)).max(6).default([]),
+  validationRows: z.array(z.array(plain(80)).max(6)).max(20).default([]),
+
+  audiences: z.array(z.object({ title: line(120), text: plain(500) })).max(8).default([]),
+  specs: z.array(productPair).max(30).default([]),
+  release: z.array(productPair).max(12).default([]),
+  citation: plainOpt(800),
+
+  tiers: z
+    .array(
+      z.object({
+        name: line(60),
+        price: plain(40),
+        per: plainOpt(120).transform((v) => v ?? undefined),
+        features: z.array(plain(200)).max(12).default([]),
+        action: plainOpt(60).transform((v) => v ?? undefined),
+        featured: z.boolean().optional(),
+      }),
+    )
+    .max(5)
+    .default([]),
+  accessNote: plainOpt(400),
+  faqs: z.array(z.object({ question: line(300), answer: plain(1500) })).max(20).default([]),
+
+  position: z.number().int().min(0).max(999).optional(),
+});
+export type ProductInput = z.infer<typeof productInput>;
+
 export const publicationInput = z.object({
   slug,
   title: line(400),

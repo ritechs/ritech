@@ -21,6 +21,7 @@ import {
   newsInput,
   organisationInput,
   pageInput,
+  productInput,
   publicationInput,
   publicationQuery,
   speakerInput,
@@ -31,6 +32,7 @@ import {
   type NewsInput,
   type OrganisationInput,
   type PageInput,
+  type ProductInput,
   type PublicationInput,
   type TeamMemberInput,
   type SpeakerInput,
@@ -148,6 +150,18 @@ export class PublicContentController {
   @Header("Cache-Control", PUBLIC_CACHE)
   team() {
     return this.lib.teamList(true);
+  }
+
+  @Get("products")
+  @Header("Cache-Control", PUBLIC_CACHE)
+  products() {
+    return this.lib.productList(true);
+  }
+
+  @Get("products/:slug")
+  @Header("Cache-Control", PUBLIC_CACHE)
+  product(@Param("slug") s: string) {
+    return this.lib.productGet(s, true);
   }
 
   @Get("gallery")
@@ -331,6 +345,18 @@ export class AdminContentController {
   teamUpdate(@Param("id", id) i: string, @Body(zod(teamMemberInput)) b: TeamMemberInput, @CurrentUser() u: SessionUser) { return this.lib.teamSave(b, u.id, i); }
   @Delete("team/:id") @HttpCode(204)
   async teamDelete(@Param("id", id) i: string, @CurrentUser() u: SessionUser) { await this.lib.teamRemove(i, u.id); }
+
+  // products (/products and /products/<slug>)
+  @Get("products") @Header("Cache-Control", NO_STORE)
+  productList() { return this.lib.productList(false); }
+  @Get("products/:id") @Header("Cache-Control", NO_STORE)
+  productGet(@Param("id") i: string) { return this.lib.productGet(i, false); }
+  @Post("products")
+  productCreate(@Body(zod(productInput)) b: ProductInput, @CurrentUser() u: SessionUser) { return this.lib.productSave(b, u.id); }
+  @Put("products/:id")
+  productUpdate(@Param("id", id) i: string, @Body(zod(productInput)) b: ProductInput, @CurrentUser() u: SessionUser) { return this.lib.productSave(b, u.id, i); }
+  @Delete("products/:id") @HttpCode(204)
+  async productDelete(@Param("id", id) i: string, @CurrentUser() u: SessionUser) { await this.lib.productRemove(i, u.id); }
 
   // gallery
   @Get("gallery") @Header("Cache-Control", NO_STORE)
