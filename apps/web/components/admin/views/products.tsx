@@ -39,6 +39,8 @@ interface Audience { title: string; text: string }
 interface Pair { label: string; value: string }
 interface Faq { question: string; answer: string }
 interface Tier { name: string; price: string; per?: string; features: string[]; action?: string; featured?: boolean }
+/** One validation-table row, edited as bar-separated cells. */
+interface VRow { cells: string }
 
 interface Form {
   slug: string;
@@ -138,6 +140,8 @@ const toForm = (d: Detail): Form => ({
 
 const lines = (v: string) => v.split("\n").map((s) => s.trim()).filter(Boolean);
 const cells = (v: string) => v.split("|").map((s) => s.trim());
+
+const ICON_OPTIONS: [string, string][] = ICON_CHOICES.map((k) => [k, k]);
 
 const STAGES: [string, string][] = [
   ["available", "Available"],
@@ -374,7 +378,7 @@ export function ProductsView() {
               </FormGrid>
               <TextArea id="tagline" label="One-line description" value={f.tagline} onChange={(v) => set({ tagline: v })} errors={errors} rows={2} hint="Shown on the product card. Write it so a non-specialist understands it." />
               <FormGrid>
-                <Select id="icon" label="Card icon" value={f.icon} onChange={(v) => set({ icon: v })} options={ICON_CHOICES.map((k) => [k, k])} errors={errors} />
+                <Select id="icon" label="Card icon" value={f.icon} onChange={(v) => set({ icon: v })} options={ICON_OPTIONS} errors={errors} />
                 <div className="flex flex-col justify-end gap-1">
                   <Check id="featured" label="Flagship — show large at the top" checked={f.featured} onChange={(v) => set({ featured: v })} />
                   <Check id="ground" label="Draw the orbital ground track" checked={f.showGroundTrack} onChange={(v) => set({ showGroundTrack: v })} />
@@ -403,7 +407,7 @@ export function ProductsView() {
                 <TextInput id="ctaHref" label="Button link" value={f.ctaHref} onChange={(v) => set({ ctaHref: v })} errors={errors} placeholder="/contact" />
               </FormGrid>
               <TextArea id="highlights" label="Flagship bullet points" value={f.highlights} onChange={(v) => set({ highlights: v })} errors={errors} rows={4} hint="One per line. Shown only when this is the flagship product." />
-              <Repeater
+              <Repeater<Stat>
                 title="Hero figures"
                 items={f.heroStats}
                 onChange={(heroStats) => set({ heroStats })}
@@ -426,7 +430,7 @@ export function ProductsView() {
                 <TextArea id="problemBody" label="Problem paragraph" value={f.problemBody} onChange={(v) => set({ problemBody: v })} errors={errors} rows={4} />
                 <TextArea id="problemLead" label="Closing line" value={f.problemLead} onChange={(v) => set({ problemLead: v })} errors={errors} rows={2} />
               </div>
-              <Repeater
+              <Repeater<Feature>
                 title="Capabilities"
                 items={f.features}
                 onChange={(features) => set({ features })}
@@ -436,7 +440,7 @@ export function ProductsView() {
                   <div className="space-y-3">
                     <FormGrid>
                       <TextInput id={`feat-t-${i}`} label="Title" value={item.title} onChange={(v) => update({ title: v })} />
-                      <Select id={`feat-i-${i}`} label="Icon" value={item.icon ?? "package"} onChange={(v) => update({ icon: v })} options={ICON_CHOICES.map((k) => [k, k])} />
+                      <Select id={`feat-i-${i}`} label="Icon" value={item.icon ?? "package"} onChange={(v) => update({ icon: v })} options={ICON_OPTIONS} />
                     </FormGrid>
                     <TextArea id={`feat-x-${i}`} label="Description" value={item.text} onChange={(v) => update({ text: v })} rows={3} />
                   </div>
@@ -448,7 +452,7 @@ export function ProductsView() {
                 </FormGrid>
                 <TextArea id="methodLead" label="Method introduction" value={f.methodLead} onChange={(v) => set({ methodLead: v })} errors={errors} rows={3} />
               </div>
-              <Repeater
+              <Repeater<Step>
                 title="Method stages"
                 items={f.steps}
                 onChange={(steps) => set({ steps })}
@@ -462,7 +466,7 @@ export function ProductsView() {
                   </div>
                 )}
               />
-              <Repeater
+              <Repeater<Audience>
                 title="Who it is for"
                 items={f.audiences}
                 onChange={(audiences) => set({ audiences })}
@@ -487,7 +491,7 @@ export function ProductsView() {
                 <TextInput id="validationSource" label="Source note" value={f.validationSource} onChange={(v) => set({ validationSource: v })} errors={errors} />
                 <TextInput id="validationColumns" label="Table headings" value={f.validationColumns} onChange={(v) => set({ validationColumns: v })} errors={errors} hint="Separate each column with a vertical bar: Time from epoch | Along-track RMS | Radial RMS" />
               </div>
-              <Repeater
+              <Repeater<VRow>
                 title="Table rows"
                 items={f.validationRows}
                 onChange={(validationRows) => set({ validationRows })}
@@ -497,7 +501,7 @@ export function ProductsView() {
                   <TextInput id={`vrow-${i}`} label={`Row ${i + 1}`} value={item.cells} onChange={(v) => update({ cells: v })} hint="Cells separated by a vertical bar." />
                 )}
               />
-              <Repeater
+              <Repeater<Pair>
                 title="Specifications"
                 items={f.specs}
                 onChange={(specs) => set({ specs })}
@@ -510,7 +514,7 @@ export function ProductsView() {
                   </FormGrid>
                 )}
               />
-              <Repeater
+              <Repeater<Pair>
                 title="Release details"
                 items={f.release}
                 onChange={(release) => set({ release })}
@@ -529,7 +533,7 @@ export function ProductsView() {
 
           {tab === "access" && (
             <div className="space-y-6 pt-4">
-              <Repeater
+              <Repeater<Tier>
                 title="Licence tiers"
                 items={f.tiers}
                 onChange={(tiers) => set({ tiers })}
@@ -554,7 +558,7 @@ export function ProductsView() {
 
           {tab === "faq" && (
             <div className="pt-4">
-              <Repeater
+              <Repeater<Faq>
                 title="Questions"
                 items={f.faqs}
                 onChange={(faqs) => set({ faqs })}

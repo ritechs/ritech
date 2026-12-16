@@ -67,7 +67,9 @@ const mmss = (seconds: number) => `${Math.floor(seconds / 60)}m ${String(Math.ro
  */
 function OrbitPanels() {
   const passes = nextPasses(DEMO_ORBIT, DEMO_STATION).slice(0, 5);
-  const track = passes[0] ? passTrack(DEMO_ORBIT, DEMO_STATION, passes[0]) : [];
+  // Bound to a local so noUncheckedIndexedAccess narrows it once, not twice.
+  const first = passes[0];
+  const track = first ? passTrack(DEMO_ORBIT, DEMO_STATION, first) : [];
 
   // Sky plot: 90° elevation at the centre, horizon at r = 78.
   const plot = track.map((a) => {
