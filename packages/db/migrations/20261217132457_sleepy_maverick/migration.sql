@@ -1,0 +1,1 @@
+ALTER TABLE "products" ADD COLUMN "videos" jsonb DEFAULT '[]' NOT NULL;

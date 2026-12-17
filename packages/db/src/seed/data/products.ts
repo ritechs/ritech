@@ -187,7 +187,7 @@ export const products: SeedProduct[] = [
       { label: "Support", value: "Email, 2 working days" },
     ],
     citation:
-      "RiTECHS (2026). OrbitFL: an orbital propagation and pass-prediction environment (Version 0.9.2) [Software]. Research, Innovation, Technology, Community and Solution. https://ritechs.org/products/orbitfl",
+      "RiTECHS (2026). OrbitFL: an orbital propagation and pass-prediction environment (Version 0.9.2) [Software]. Research, Innovation, Technology & Solution CIC. https://ritechs.org/products/orbitfl",
 
     tiers: [
       {

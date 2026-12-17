@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Reveal } from "@/components/home/reveal";
 import { DEMO_ORBIT, DEMO_STATION, GroundTrack } from "@/components/products/ground-track";
 import { ProductIcon, StatusBadge, TINTS } from "@/components/products/product-bits";
+import { VideoEmbed } from "@/components/products/video-embed";
 import { getProduct, getProducts, type Product } from "@/lib/server/content";
 import { nextPasses, passTrack, periodSeconds, speedKmPerSecond, subPoint } from "@/lib/orbit";
 import { staticSlugs } from "@/lib/utils";
@@ -299,6 +300,28 @@ async function ProductContent({ params }: { params: PageProps<"/products/[slug]"
                     <h3 className="text-[1.0625rem] font-semibold text-brand-deep">{feature.title}</h3>
                     <p className="mt-1.5 text-[0.9375rem] text-muted-ink">{feature.text}</p>
                   </div>
+                </Reveal>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* Video */}
+      {p.videos.length > 0 && (
+        <section className="bg-paper py-16 md:py-20" aria-labelledby="watch">
+          <div className="container-site">
+            <Reveal fade>
+              <span className="text-xs font-semibold tracking-[0.14em] text-brand uppercase">Watch</span>
+              <h2 id="watch" className="mt-3 font-headline text-[2rem] text-brand-deep uppercase">
+                {p.videos.length === 1 ? "See it working" : "Videos"}
+              </h2>
+            </Reveal>
+            <div className={`mt-10 grid gap-8 ${p.videos.length > 1 ? "md:grid-cols-2" : "mx-auto max-w-4xl"}`}>
+              {p.videos.map((video, i) => (
+                <Reveal key={video.url} index={i}>
+                  <VideoEmbed url={video.url} title={video.title} />
+                  {video.title && <p className="mt-3 text-[0.9375rem] text-muted-ink">{video.title}</p>}
                 </Reveal>
               ))}
             </div>

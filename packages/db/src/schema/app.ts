@@ -253,6 +253,7 @@ export interface ProductStep { title: string; text: string; code?: string }
 export interface ProductAudience { title: string; text: string }
 export interface ProductPair { label: string; value: string }
 export interface ProductFaq { question: string; answer: string }
+export interface ProductVideo { url: string; title?: string }
 export interface ProductTier {
   name: string;
   price: string;
@@ -325,6 +326,9 @@ export const products = pgTable(
     specs: jsonb("specs").$type<ProductPair[]>().notNull().default([]),
     release: jsonb("release").$type<ProductPair[]>().notNull().default([]),
     citation: text("citation"),
+
+    /** YouTube, Vimeo or a file we host; see apps/web/lib/video.ts. */
+    videos: jsonb("videos").$type<ProductVideo[]>().notNull().default([]),
 
     tiers: jsonb("tiers").$type<ProductTier[]>().notNull().default([]),
     accessNote: text("access_note"),

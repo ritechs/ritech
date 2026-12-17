@@ -519,6 +519,7 @@ export interface ProductStep { title: string; text: string; code?: string }
 export interface ProductAudience { title: string; text: string }
 export interface ProductPair { label: string; value: string }
 export interface ProductFaq { question: string; answer: string }
+export interface ProductVideo { url: string; title?: string }
 export interface ProductTier { name: string; price: string; per?: string; features: string[]; action?: string; featured?: boolean }
 
 export type ProductStage = "available" | "beta" | "development" | "prototype";
@@ -568,6 +569,7 @@ export interface Product extends ProductCard {
   citation: string | null;
   tiers: ProductTier[];
   accessNote: string | null;
+  videos: ProductVideo[];
   faqs: ProductFaq[];
 }
 

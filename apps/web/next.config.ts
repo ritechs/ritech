@@ -43,6 +43,13 @@ const turnstile = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ? " https://challen
 const cloudflareBeacon = " https://static.cloudflareinsights.com";
 
 /**
+ * Video players embedded on product pages. Only these two origins, matching
+ * what lib/video.ts is willing to frame; YouTube in its no-cookie form so an
+ * embed stores nothing until the visitor presses play.
+ */
+const videoFrames = " https://www.youtube-nocookie.com https://player.vimeo.com";
+
+/**
  * Where images and files come from: the bucket holding the old site's uploads
  * (NEXT_PUBLIC_LEGACY_ASSET_BASE) and the one for new uploads
  * (NEXT_PUBLIC_MEDIA_URL) — in practice the same Cloudflare R2 bucket. Both are
@@ -68,7 +75,7 @@ const csp = [
   `media-src 'self' ${mediaSrc}`,
   "font-src 'self'",
   `connect-src 'self'${dev ? " ws: http://localhost:*" : ""}`,
-  `frame-src${turnstile || " 'none'"}`,
+  `frame-src${turnstile}${videoFrames}`,
   "frame-ancestors 'none'",
   "object-src 'none'",
   "base-uri 'self'",

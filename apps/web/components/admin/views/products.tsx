@@ -9,6 +9,7 @@ import { ImageField } from "@/components/admin/media";
 import { EditDialog } from "@/components/admin/views/library";
 import { ICON_CHOICES } from "@/components/products/product-bits";
 import { send, useApi } from "@/lib/admin/use-api";
+import { parseVideo } from "@/lib/video";
 import { apiRaw } from "@/lib/api/client";
 
 type Errors = Record<string, string>;
@@ -38,6 +39,7 @@ interface Step { title: string; text: string; code?: string }
 interface Audience { title: string; text: string }
 interface Pair { label: string; value: string }
 interface Faq { question: string; answer: string }
+interface Video { url: string; title?: string }
 interface Tier { name: string; price: string; per?: string; features: string[]; action?: string; featured?: boolean }
 /** One validation-table row, edited as bar-separated cells. */
 interface VRow { cells: string }
@@ -86,6 +88,7 @@ interface Form {
 
   tiers: Tier[];
   accessNote: string;
+  videos: Video[];
   faqs: Faq[];
 }
 
@@ -99,7 +102,7 @@ const blankForm = (): Form => ({
   validationHeading: "", validationText: "", validationSource: "", validationLimitations: "",
   validationColumns: "", validationRows: [],
   audiences: [], specs: [], release: [], citation: "",
-  tiers: [], accessNote: "", faqs: [],
+  tiers: [], accessNote: "", videos: [], faqs: [],
 });
 
 /** One product in full, as the API returns it. */
@@ -116,7 +119,7 @@ interface Detail extends Row {
   validationSource: string | null; validationLimitations: string | null;
   validationColumns: string[]; validationRows: string[][];
   audiences: Audience[]; specs: Pair[]; release: Pair[]; citation: string | null;
-  tiers: Tier[]; accessNote: string | null; faqs: Faq[];
+  tiers: Tier[]; accessNote: string | null; videos: Video[]; faqs: Faq[];
 }
 
 const toForm = (d: Detail): Form => ({
@@ -135,11 +138,30 @@ const toForm = (d: Detail): Form => ({
   validationColumns: d.validationColumns.join(" | "),
   validationRows: d.validationRows.map((cells) => ({ cells: cells.join(" | ") })),
   audiences: d.audiences, specs: d.specs, release: d.release, citation: d.citation ?? "",
-  tiers: d.tiers, accessNote: d.accessNote ?? "", faqs: d.faqs,
+  tiers: d.tiers, accessNote: d.accessNote ?? "", videos: d.videos ?? [], faqs: d.faqs,
 });
 
 const lines = (v: string) => v.split("\n").map((s) => s.trim()).filter(Boolean);
 const cells = (v: string) => v.split("|").map((s) => s.trim());
+
+const MEDIA_ORIGINS = [process.env.NEXT_PUBLIC_MEDIA_URL, process.env.NEXT_PUBLIC_LEGACY_ASSET_BASE].flatMap((v) => {
+  try {
+    return v && /^https:\/\//.test(v) ? [new URL(v).origin] : [];
+  } catch {
+    return [];
+  }
+});
+
+/** What the pasted address will do on the page, said plainly. */
+function videoHint(url: string): string {
+  if (!url.trim()) return "Paste a YouTube or Vimeo address, or a video file from your media library.";
+  const v = parseVideo(url, MEDIA_ORIGINS);
+  if (!v) return "That is not a valid https address, so nothing will be shown.";
+  if (v.kind === "youtube") return "YouTube — plays on the page, no cookies until the visitor presses play.";
+  if (v.kind === "vimeo") return "Vimeo — plays on the page.";
+  if (v.kind === "file") return "Video file — plays on the page.";
+  return "This address cannot be embedded, so the page will show a link to it instead.";
+}
 
 const ICON_OPTIONS: [string, string][] = ICON_CHOICES.map((k) => [k, k]);
 
@@ -224,6 +246,9 @@ export function ProductsView() {
         citation: orNull(f.citation),
         tiers: f.tiers,
         accessNote: orNull(f.accessNote),
+        videos: f.videos
+          .filter((v) => v.url.trim())
+          .map((v) => ({ url: v.url.trim(), title: v.title?.trim() || undefined })),
         faqs: f.faqs,
         ...(edit.id ? {} : { position: rows.length }),
         ...(f.photo.changed ? { heroImageId: f.photo.id } : {}),
@@ -463,6 +488,32 @@ export function ProductsView() {
                     <TextInput id={`step-t-${i}`} label="Title" value={item.title} onChange={(v) => update({ title: v })} />
                     <TextArea id={`step-x-${i}`} label="Description" value={item.text} onChange={(v) => update({ text: v })} rows={3} />
                     <TextInput id={`step-c-${i}`} label="Code line (optional)" value={item.code ?? ""} onChange={(v) => update({ code: v })} />
+                  </div>
+                )}
+              />
+              <Repeater<Video>
+                title="Videos"
+                items={f.videos}
+                onChange={(videos) => set({ videos })}
+                blank={() => ({ url: "", title: "" })}
+                addLabel="Add video"
+                render={(item, update, i) => (
+                  <div className="space-y-3">
+                    <TextInput
+                      id={`vid-u-${i}`}
+                      label="Video address"
+                      value={item.url}
+                      onChange={(v) => update({ url: v })}
+                      placeholder="https://www.youtube.com/watch?v=…"
+                      hint={videoHint(item.url)}
+                    />
+                    <TextInput
+                      id={`vid-t-${i}`}
+                      label="Caption (optional)"
+                      value={item.title ?? ""}
+                      onChange={(v) => update({ title: v })}
+                      placeholder="e.g. Tracking the ISS in two minutes"
+                    />
                   </div>
                 )}
               />

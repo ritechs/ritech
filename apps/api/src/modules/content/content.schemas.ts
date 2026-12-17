@@ -211,6 +211,7 @@ export const productInput = z.object({
     .max(5)
     .default([]),
   accessNote: plainOpt(400),
+  videos: z.array(z.object({ url: httpsUrl, title: plainOpt(120).transform((v) => v ?? undefined) })).max(6).default([]),
   faqs: z.array(z.object({ question: line(300), answer: plain(1500) })).max(20).default([]),
 
   position: z.number().int().min(0).max(999).optional(),
