@@ -95,10 +95,13 @@ export default async function AboutPage() {
           <div className="mt-10 grid gap-8 md:mt-14 md:grid-cols-[1fr_1fr] md:items-start md:gap-14 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-2 motion-safe:duration-500">
             <div>
               <h1 className="font-serif text-[clamp(2.1rem,1.3rem+2.4vw,3.4rem)] leading-[1.1] font-normal tracking-[-0.01em] text-balance">
-                RiTECHS
+                RiTECHS CIC
               </h1>
               <p className="mt-3 max-w-[32ch] font-serif text-xl leading-snug text-white/90 sm:text-2xl">
                 A global home for research and innovation
+              </p>
+              <p className="mt-3 text-[0.9375rem] leading-relaxed text-white/70">
+                A non-profit UK-based research organisation
               </p>
               <div aria-hidden className="mt-5 h-1 w-14 bg-highlight" />
             </div>
